@@ -1,0 +1,70 @@
+name: Verify NISMStudy live emerald theme
+on:
+  push:
+    branches: ['checks/emerald-live']
+permissions: {}
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check HTTPS, page identity, stylesheet links and palette
+        shell: python
+        run: |
+          from urllib.request import urlopen
+          from urllib.parse import urlparse
+          from concurrent.futures import ThreadPoolExecutor
+          from time import sleep
+
+          site = 'https://nismstudy.in/'
+          pages = [
+              ["admin.html","NISMSTUDY - Admin Portal","app.css?v=emerald-20261219"],
+              ["cancellation-policy.html","Cancellation Policy - NISMSTUDY.COM","styles.css?v=emerald-20261219"],
+              ["careers.html","Careers - NISMSTUDY.COM","styles.css?v=emerald-20261219"],
+              ["checkout.html","NISMSTUDY - Checkout","app.css?v=emerald-20261219"],
+              ["contact-us.html","Contact Us - NISMSTUDY.COM","styles.css?v=emerald-20261219"],
+              ["course-detail.html","Course Detail - NISMSTUDY.COM","styles.css?v=emerald-20261219"],
+              ["courses.html","Courses | NISMSTUDY","styles.css?v=emerald-20261219"],
+              ["dashboard.html","NISMSTUDY - Dashboard","app.css?v=emerald-20261219"],
+              ["faq.html","FAQ - NISMSTUDY.COM","styles.css?v=emerald-20261219"],
+              ["free-material.html","NISMSTUDY - Free Materials","app.css?v=emerald-20261219"],
+              ["free-materials.html","NISMSTUDY - Free Materials","app.css?v=emerald-20261219"],
+              ["index.html","NISMSTUDY - Home","app.css?v=emerald-20261219"],
+              ["login.html","NISMSTUDY - Student Login","app.css?v=emerald-20261219"],
+              ["mock-center.html","NISMSTUDY - Mock Center","app.css?v=emerald-20261219"],
+              ["mock-tests.html","My Mock Tests | NISMSTUDY","styles.css?v=emerald-20261219"],
+              ["payment-success.html","NISMSTUDY - Payment Success","app.css?v=emerald-20261219"],
+              ["privacy-policy.html","Privacy Policy - NISMSTUDY.COM","styles.css?v=emerald-20261219"],
+              ["quiz-interface.html","Quiz Interface - NISMSTUDY.COM","styles.css?v=emerald-20261219"],
+              ["quiz-result.html","Quiz Result - NISMSTUDY.COM","styles.css?v=emerald-20261219"],
+              ["refund-policy.html","Refund Policy - NISMSTUDY.COM","styles.css?v=emerald-20261219"],
+              ["register.html","Register - NISMSTUDY.COM","styles.css?v=emerald-20261219"],
+              ["terms-and-conditions.html","Terms & Conditions - NISMSTUDY.COM","styles.css?v=emerald-20261219"],
+          ]
+          def verify(item):
+              name, *markers = item
+              try:
+                  with urlopen(site + ('' if name == 'index.html' else name), timeout=12) as r:
+                      final = urlparse(r.url)
+                      assert final.scheme == 'https' and final.hostname in {'nismstudy.in', 'www.nismstudy.in'}
+                      source = r.read(500000).decode('utf-8', errors='replace')
+                      ok = all(s in source for s in markers)
+                      print(name, r.status, 'Cloudflare' if r.headers.get('CF-Ray') else 'HTTPS', 'verified' if ok else 'content mismatch')
+                      return ok
+              except Exception as e:
+                  print(name, type(e).__name__, getattr(e, 'code', ''))
+                  return False
+
+          checks = [(page, title, css, '#059669') for page, title, css in pages]
+          checks.extend([('app.css?v=emerald-20261219', '#05825d', '#047857'),
+                         ('styles.css?v=emerald-20261219', '#047857', '#065f46')])
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              for i in range(3):
+                  checks = [item for item, ok in zip(checks, pool.map(verify, checks)) if not ok]
+                  if not checks:
+                      break
+                  if i < 2:
+                      sleep(12)
+          if checks:
+              raise SystemExit('Unverified: ' + ', '.join(c[0] for c in checks))
+          print('All 22 pages and both stylesheets verified.')
