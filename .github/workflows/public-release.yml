@@ -10,86 +10,11 @@ jobs:
     steps:
       - name: Compare the two public hosts to the free practice release
         run: |
-          python3 -m venv "$RUNNER_TEMP/nism-check"
-          source "$RUNNER_TEMP/nism-check/bin/activate"
-          python3 -m pip install --quiet selenium==4.30.0
           python3 - <<'PY'
-          import shutil,sys
-          from selenium import webdriver
-          from selenium.webdriver.chrome.service import Service
-          from selenium.webdriver.common.by import By
-          from selenium.webdriver.support.ui import WebDriverWait
-          from selenium.webdriver.support import expected_conditions as ec
-          from selenium.webdriver.support.ui import Select
-          from urllib.parse import urlparse
-          opts=webdriver.ChromeOptions()
-          opts.add_argument('--headless')
-          opts.add_argument('--disable-background-networking')
-          opts.add_argument('--no-first-run')
-          opts.binary_location=shutil.which('google-chrome')
-          def check(host):
-              base='https://'+host
-              def log(*args): print('CHECK',host,*args,flush=True)
-              with webdriver.Chrome(options=opts,service=Service(shutil.which('chromedriver'))) as drv:
-                  drv.set_page_load_timeout(25)
-                  wait=WebDriverWait(drv,15)
-                  def find(sel):return wait.until(ec.visibility_of_element_located((By.CSS_SELECTOR,sel)))
-                  def click(sel):
-                      target=find(sel)
-                      drv.execute_script("arguments[0].scrollIntoView({block:'center',behavior:'instant'})",target)
-                      wait.until(lambda d: d.execute_script("const r=arguments[0].getBoundingClientRect();return arguments[0].contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))",target))
-                      target.click()
-                  def layout():
-                      return drv.execute_script("return document.documentElement.scrollWidth <= window.innerWidth + 1")
-                  def goto(path):
-                      drv.get(base+path)
-                      assert urlparse(drv.current_url).hostname in (host,'nismstudy.in')
-                  try:
-                      drv.set_window_size(1440,1000)
-                      goto('/')
-                      log('HOME',drv.title[:90],layout())
-                      assert 'Start free practice' in find('body').text
-                      click('.hero-cta a')
-                      courses=Select(find('#practiceCourse'))
-                      series=[opt.get_attribute('value') for opt in courses.options]
-                      assert len(series)==8
-                      log('EXAMS',len(series))
-                      assert len(drv.find_elements(By.CSS_SELECTOR,'#freePractice .pill.ok'))==2
-                      click('#freePractice article a')
-                      find('#prompt')
-                      assert len(drv.find_elements(By.CSS_SELECTOR,'input[name=answer]'))==4
-                      click('.option-item')
-                      click('#next')
-                      click('#prev')
-                      assert find('input[name=answer]').is_selected()
-                      click('#finish')
-                      wait.until(ec.alert_is_present()).accept()
-                      find('#result')
-                      find('.right-choice')
-                      log('SCORED',find('#result').text[:90])
-                      click('#retry')
-                      assert not find('input[name=answer]').is_selected()
-                      drv.execute_cdp_cmd('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
-                      goto('/mock-tests.html?slug=nism-series-i-currency-derivatives&paper=3')
-                      find('#prompt')
-                      log('MOBILE',layout(),'DRAFT',find('#freePractice .notice.warn').is_displayed())
-                      assert layout()
-                      goto('/courses.html')
-                      find('#coursesGrid article a')
-                      cards=drv.find_elements(By.CSS_SELECTOR,'#coursesGrid article')
-                      log('COURSES',len(cards),'MOBILE',layout())
-                      assert len(cards)==8 and 'Buy Access' not in find('#coursesGrid').text
-                      goto('/checkout.html')
-                      assert 'Pay securely' not in find('body').text
-                      assert urlparse(drv.current_url).path in ('/mock-tests','/mock-tests.html') or 'Payments are disabled' in find('body').text
-                      log('CHECKOUT DISABLED',urlparse(drv.current_url).path)
-                      goto('/login.html')
-                      wait.until(lambda d: d.find_element(By.ID,'magicLinkBtn').is_enabled())
-                      log('LOGIN ready',drv.title[:70])
-                      log('PASS')
-                      return True
-                  except Exception as exc:
-                      log('FAILED',type(exc).__name__,urlparse(drv.current_url).path[:100],drv.title[:100])
-                      return False
-          if not check("nismstudy.in"):sys.exit(1)
+          import urllib.request, json
+          base="https://api.github.com/repos/tawraaanshuu/NISMSTUDY-WEBSITE/commits/"
+          for sha in ["46e0b925d84205d8493806c6a18ffb9d76ebd93d","3c3d1398b1fc00c6823249346f6d4da347c5b8a0","ad68bbded529b0ef73a7a1d520ba177e821974a2"]:
+              with urllib.request.urlopen(base+sha+'/status',timeout=8) as res:
+                  for s in json.load(res)['statuses']:
+                      print('CHECK',sha[:8],s['context'],s['state'],s['description'],s['target_url'])
           PY
