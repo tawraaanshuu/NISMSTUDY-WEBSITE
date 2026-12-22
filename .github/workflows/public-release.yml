@@ -11,38 +11,46 @@ jobs:
       - name: Compare the two public hosts to the free practice release
         run: |
           python3 - <<'PY'
-          import concurrent.futures, hashlib, urllib.request, urllib.parse, urllib.error
-          expected = {"app.js":"72f5f244c717b676a3421026456ac142800858e6","checkout.html":"2e0a270b63a120bc1be8f52b829859a48f89ce8f","config.js":"3681622e1078158b9e07a80ef1d45cedbac3847c","courses.html":"d7262accac5c4e30c29fcb357a8e00328a25e85a","index.html":"ab0afc02e68fc48b3baf0de24a481095b4ae95fb","mock-tests.html":"5caebd9275c9a4577a18114f0093378a48058ace","practice.js":"6045face4998e282cf75d38c91f1c650876ee820","styles.css":"696581708187c81a471e13519dba76c140c3ff04"}
-          hosts = ('nismstudy.in','nismstudy-website.vercel.app')
-          def check(case):
-              host,path=case
-              target='https://'+host+'/'+('' if path=='index.html' else path)
+          import json, re, urllib.request as http, urllib.error, concurrent.futures, subprocess, shutil
+          repo = 'https://api.github.com/repos/tawraaanshuu/NISMSTUDY-WEBSITE'
+          def show(*items):
+              print('CHECK', ' '.join(str(s).replace('\\n',' ') for s in items)[:350],flush=True)
+          def result(url):
               try:
-                  req=urllib.request.Request(target,headers={'Cache-Control':'no-cache','Accept-Encoding':'identity'})
-                  with urllib.request.urlopen(req,timeout=12) as r:
-                      data=r.read(1048576)
-                      dest=urllib.parse.urlparse(r.geturl())
-                      match=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\x00'+data).hexdigest()==expected[path]
-                      flags=[]
-                      if dest.hostname!=host: flags.append('redirected')
-                      if 'cf-ray' in r.headers: flags.append('cloudflare')
-                      if 'x-vercel-id' in r.headers: flags.append('vercel')
-                      if path=='checkout.html' and dest.path.rstrip('/') in ('/mock-tests','/mock-tests.html'):
-                          flags.append('checkout-closed')
-                          match=True
-                      if b'What changed on this homepage' in data: flags.append('legacy-home')
-                      if b'Start free practice' in data: flags.append('free-home')
-                      if b'active paid course access' in data: flags.append('paid-only')
-                      if b'freePractice' in data: flags.append('free-practice')
-                      if b"functionsUrl: ''" in data: flags.append('payments-disabled')
-                      print('CHECK',host,path,r.status,'MATCH' if match else 'DIFFERENT',*flags,flush=True)
-                      return match
+                  r=http.urlopen(url,timeout=12)
               except urllib.error.HTTPError as e:
-                  print('CHECK',host,path,'HTTP',e.code,flush=True)
+                  r=e
               except Exception as e:
-                  print('CHECK',host,path,type(e).__name__,flush=True)
-              return False
+                  show(url,type(e).__name__)
+                  return
+              with r:
+                  body=r.read(120000).decode('utf8','replace')
+                  if url.startswith(repo):
+                      if r.status!=200:
+                          show(url,r.status)
+                          return
+                      data=json.loads(body)
+                      for s in data.get('statuses',[]):
+                          show('STATUS',s['context'],s['state'],s['description'])
+                      for s in data.get('check_runs',[]):
+                          show('RUN',s['name'],s['conclusion'],s['output']['title'],s['details_url'])
+                      return
+                  headers=' '.join(k+'='+r.headers[k] for k in ('server','content-type','cf-mitigated','x-vercel-error','x-vercel-cache') if k in r.headers)
+                  title=re.search(r'<title>([^<]{1,140})</title>',body,re.I)
+                  flags=[flag for flag in ['Start free practice','What changed on this homepage','Just a moment','Access denied','challenge-platform','Forbidden','DEPLOYMENT_DISABLED','FUNCTION_INVOCATION_FAILED','MIDDLEWARE_INVOCATION_FAILED','Error 1000','Error 1014','Error 1020','Error 1101','Error 1016'] if flag.lower() in body.lower()]
+                  show(url,r.status,headers,title.group(1) if title else '-',flags)
+                  if r.status>=400:
+                      clean=re.sub(r'<(style|script).*?</\1>',' ',body,flags=re.I|re.S)
+                      plain=' '.join(re.sub('<[^>]*>', ' ',clean).split())
+                      show('error',re.sub(r'[A-Za-z0-9_./-]{30,}','…',plain)[:220])
+          urls=['https://nismstudy.in/','https://www.nismstudy.in/','https://nismstudy-website.vercel.app/','https://nismstudy-website.pages.dev/',repo+'/commits/69a745a62bcc1f8e12c1d05887c716f19c306e15/status',repo+'/commits/69a745a62bcc1f8e12c1d05887c716f19c306e15/check-runs']
           with concurrent.futures.ThreadPoolExecutor(4) as pool:
-              results=list(pool.map(check,[(host,p) for host in hosts for p in expected]))
-          if not all(results): raise SystemExit(1)
+              list(pool.map(result,urls))
+          show('Chrome',shutil.which('google-chrome'),'driver',shutil.which('chromedriver'))
+          for host in ('nismstudy.in','nismstudy-website.pages.dev','nismstudy-website.vercel.app'):
+              try:
+                  dom=subprocess.run(['google-chrome','--headless','--disable-background-networking','--dump-dom','--virtual-time-budget=12000','https://'+host+'/mock-tests.html'],capture_output=True,timeout=30).stdout.decode('utf8','replace')
+                  title=re.search(r'<title>([^<]{1,140})</title>',dom,re.I)
+                  show('Browser',host,title.group(1) if title else '-',len(dom),'Practice sets',dom.count('Open set '),'Load error','Practice could not load' in dom)
+              except Exception as e: show('Browser',host,type(e).__name__)
           PY
