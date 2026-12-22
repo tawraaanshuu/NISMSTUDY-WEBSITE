@@ -1,19 +1,10 @@
-window.SUPABASE_URL = 'sb_secret_FEansPbj4TQwoNyNzWjEiw_1qT5y98Q';
-window.SUPABASE_ANON_KEY = 'sb_publishable_BT1BJ5IKC7OArjTBdUBjkA_CjBZiFVf';
-
-window.COURSE_SLUG_MAP = {
-  'series-i': 'nism-series-i-currency-derivatives',
-  'nism-series-i': 'nism-series-i-currency-derivatives',
-  'currency-derivatives': 'nism-series-i-currency-derivatives',
-  'nism-series-i-currency-derivatives': 'nism-series-i-currency-derivatives',
-
-  'series-v-a': 'nism-series-v-a-mutual-fund-distributors',
-  'nism-series-v-a': 'nism-series-v-a-mutual-fund-distributors',
-  'mutual-fund-distributors': 'nism-series-v-a-mutual-fund-distributors',
-  'nism-series-v-a-mutual-fund-distributors': 'nism-series-v-a-mutual-fund-distributors',
-
-  'series-viii': 'nism-series-viii-equity-derivatives',
-  'nism-series-viii': 'nism-series-viii-equity-derivatives',
-  'equity-derivatives': 'nism-series-viii-equity-derivatives',
-  'nism-series-viii-equity-derivatives': 'nism-series-viii-equity-derivatives'
-};
+// Registration now uses the shared login page. Only expose the public
+// configuration if the page has already loaded config.js.
+(() => {
+  const config = window.NISM_APP_CONFIG;
+  if (config?.supabaseAnonKey?.startsWith('sb_publishable_') &&
+      /^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(config.supabaseUrl)) {
+    window.SUPABASE_URL = config.supabaseUrl;
+    window.SUPABASE_ANON_KEY = config.supabaseAnonKey;
+  }
+})();
