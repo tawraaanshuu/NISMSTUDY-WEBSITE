@@ -3,151 +3,506 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mock Test — NISMSTUDY</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23059669'/%3E%3Ctext x='32' y='43' font-family='Arial' font-size='28' font-weight='bold' fill='white' text-anchor='middle'%3ENS%3C/text%3E%3C/svg%3E">
   <meta name="theme-color" content="#059669">
-  <title>NISMSTUDY - Mock Center</title>
-  <link rel="stylesheet" href="app.css?v=emerald-20261219">
+  <link rel="stylesheet" href="styles.css?v=6e30126cb754">
+  <style>
+    .exam-grid { display: grid; grid-template-columns: 1fr 260px; gap: 22px; align-items: start; }
+    .palette { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .palette button {
+      aspect-ratio: 1; border-radius: 9px; border: 1px solid var(--border-strong);
+      background: #fff; color: var(--text); font-weight: 700; font-size: .85rem; cursor: pointer;
+      font-family: inherit; transition: .15s ease;
+    }
+    .palette button:hover { border-color: var(--accent); }
+    .palette button.answered { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
+    .palette button.current { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .timer { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 1.5rem; }
+    .timer.low { color: var(--danger); }
+    .sticky-side { position: sticky; top: 90px; }
+    @media (max-width: 900px) { .exam-grid { grid-template-columns: 1fr; } .sticky-side { position: static; } }
+    @media print { #examScreen, #monitorAlert { display: none !important; } }
+    #monitorAlert { margin-bottom: 14px; }
+    #monitorAlert button { margin-left: 10px; }
+  </style>
 </head>
 <body>
+
 <header class="header">
   <div class="container nav">
-    <a class="brand" href="dashboard.html">
+    <a class="brand" href="index.html">
       <span class="brand-badge">NS</span>
-      <span>Mock Center</span>
+      <span>NISMSTUDY</span>
     </a>
     <div class="nav-actions">
-      <a class="btn btn-secondary" href="dashboard.html">Dashboard</a>
-      <button class="btn btn-ghost" id="logoutBtn" type="button">Logout</button>
+      <a class="btn btn-secondary" href="mock-tests.html">Exit to Mock Tests</a>
     </div>
   </div>
 </header>
-<main>
-  <section class="page-hero">
+
+<main id="main">
+  <section class="section" style="padding-top:26px;">
     <div class="container">
-      <span class="kicker">Unlimited within access window</span>
-      <h1>Take your mock test</h1>
-      <p class="lead">You can retake the mock as many times as you want while your paid access is active.</p>
-    </div>
-  </section>
-  <section class="section">
-    <div class="container">
-      <div id="mockMeta" class="card">Loading mock test...</div>
-      <form id="mockForm" class="stack" style="margin-top:18px;"></form>
-      <div id="mockActions" class="action-row hidden" style="margin-top:18px;">
-        <button class="btn btn-primary" type="submit" form="mockForm">Submit Mock</button>
-        <button class="btn btn-secondary" type="button" id="retakeBtn">Retake</button>
+      <div id="loadState" class="card"><p class="muted" style="margin:0;">Loading your mock test…</p></div>
+
+      <!-- start screen -->
+      <div id="startScreen" class="hidden">
+        <div class="card">
+          <div class="badge-row"><span class="pill info" id="startType">Mock</span></div>
+          <h1 id="startTitle" style="font-size:clamp(1.6rem,2.5vw,2.2rem);margin:6px 0 6px;"></h1>
+          <p class="muted" id="startCourse" style="margin:0 0 18px;"></p>
+          <div class="grid-4">
+            <div class="metric"><strong id="mQ">–</strong><span class="small">Questions</span></div>
+            <div class="metric"><strong id="mT">–</strong><span class="small">Duration</span></div>
+            <div class="metric"><strong id="mM">–</strong><span class="small">Max marks</span></div>
+            <div class="metric"><strong id="mN">–</strong><span class="small">Negative marking</span></div>
+          </div>
+          <div class="notice" style="margin-top:18px;">
+            <strong>Monitored practice exam</strong>
+            <p>The timer runs continuously, even if you leave. Use one tab and stay in fullscreen when supported.
+              We log session changes, connection gaps, focus loss, fullscreen exits and attempts to copy, paste, print or use the context menu.
+              Administrators can review these events. Warnings do not change your score.</p>
+            <p>No camera, microphone or screen recording. Only answers saved before the deadline count.
+              <a href="privacy-policy.html">Privacy policy</a></p>
+            <label><input type="checkbox" id="agree"> I understand and agree to these exam rules.</label>
+          </div>
+          <div class="action-row" style="margin-top:18px;">
+            <button class="btn btn-primary btn-lg" id="beginBtn" disabled type="button">Begin Test</button>
+            <a class="btn btn-secondary" href="mock-tests.html">Back</a>
+          </div>
+        </div>
       </div>
-      <div id="mockResult" class="notice hidden" style="margin-top:18px;"></div>
+
+      <div id="monitorAlert" role="alert" class="notice warn hidden">
+        <span id="warningText"></span>
+        <button type="button" id="returnBtn" class="btn btn-secondary">Continue</button>
+      </div>
+      <!-- exam screen -->
+      <div id="examScreen" class="hidden exam-grid">
+        <div>
+          <div class="card" id="questionCard">
+            <div class="badge-row">
+              <span class="pill info" id="qCounter">Question 1</span>
+              <span class="pill" id="qMarks"></span>
+            </div>
+            <h2 id="qText" style="font-size:1.12rem;margin:8px 0 16px;"></h2>
+            <div class="option-list" id="qOptions"></div>
+            <div class="action-row" style="margin-top:18px;">
+              <button class="btn btn-secondary" id="prevBtn" type="button">Previous</button>
+              <button class="btn btn-secondary" id="clearBtn" type="button">Clear</button>
+              <button class="btn btn-primary" id="nextBtn" type="button">Next</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="sticky-side">
+          <div class="card card-compact">
+            <p class="small" style="margin:0 0 4px;">Time remaining</p>
+            <div class="timer" id="timer">--:--</div>
+            <p id="monitorState" class="small" role="status">Monitoring active</p>
+            <hr class="sep">
+            <p class="small" style="margin:0 0 10px;"><span id="answeredCount">0</span> answered</p>
+            <div class="palette" id="palette"></div>
+            <button class="btn btn-primary btn-block" id="submitBtn" type="button" style="margin-top:16px;">Submit Test</button>
+            <div id="submitError" class="notice error hidden" style="margin-top:12px;"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- result screen -->
+      <div id="resultScreen" class="hidden">
+        <div class="card center" style="padding:38px 26px;">
+          <span class="kicker" id="resultVerdict">Result</span>
+          <h1 style="font-size:clamp(2rem,3vw,2.8rem);margin:14px 0 6px;" id="resultScore"></h1>
+          <p class="muted" id="resultPct" style="margin:0 0 22px;"></p>
+          <div class="grid-4">
+            <div class="metric"><strong id="rCorrect">0</strong><span class="small">Correct</span></div>
+            <div class="metric"><strong id="rWrong">0</strong><span class="small">Wrong</span></div>
+            <div class="metric"><strong id="rSkipped">0</strong><span class="small">Unattempted</span></div>
+            <div class="metric"><strong id="rTime">–</strong><span class="small">Time taken</span></div>
+          </div>
+          <div class="action-row" style="justify-content:center;margin-top:24px;">
+            <button class="btn btn-primary" id="reviewBtn" type="button">Review Answers</button>
+            <a class="btn btn-secondary" href="mock-tests.html">Back to Mock Tests</a>
+            <a class="btn btn-ghost" href="dashboard.html">Dashboard</a>
+          </div>
+        </div>
+        <div id="reviewList" class="stack hidden" style="margin-top:20px;"></div>
+      </div>
     </div>
   </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-window.NISM_APP_CONFIG = window.NISM_APP_CONFIG || {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
-  accessDays: 15,
-  defaultPriceLabel: 'Rs 329',
-  adminEmails: ['info@nismstudy.in'],
-  tables: {
-    profiles: 'profiles',
-    courses: 'courses',
-    quizzes: 'quizzes',
-    examAccess: 'exam_access',
-    paymentRecords: 'payment_records',
-    mockAttempts: 'mock_attempts',
-    homeSupport: 'home_support_content'
-  }
-};
-</script>
-<script src="/config.js"></script>
-<script src="/app.js"></script>
-<script>
-(async function() {
-  const auth = await NISM_APP.requireAuth('login.html');
-  if (!auth) return;
-  document.getElementById('logoutBtn').addEventListener('click', () => NISM_APP.signOutUser());
-  const courseId = NISM_APP.qs('course');
-  const meta = document.getElementById('mockMeta');
-  const form = document.getElementById('mockForm');
-  const actions = document.getElementById('mockActions');
-  const result = document.getElementById('mockResult');
-  const retakeBtn = document.getElementById('retakeBtn');
-  if (!courseId) {
-    meta.innerHTML = 'Missing course reference.';
-    return;
-  }
-  try {
-    const [course, accessRecords] = await Promise.all([
-      NISM_APP.fetchCourse(courseId),
-      NISM_APP.fetchAccessRecords(auth.user.id)
-    ]);
-    const access = NISM_APP.findActiveAccess(accessRecords, courseId);
-    if (!course || !access) {
-      meta.innerHTML = 'Access not active for this exam. Purchase it from the dashboard first.';
-      return;
-    }
-    const quizzes = await NISM_APP.fetchQuizzes(courseId);
-    meta.innerHTML = `
-      <div class="badge-row">
-        <span class="status-pill ok">Access active until ${NISM_APP.fmtDate(access.access_until)}</span>
-        <span class="pill info">${quizzes.length} question(s)</span>
-      </div>
-      <h3>${NISM_APP.escapeHtml(course.exam_name || course.title || 'Mock Test')}</h3>
-      <p class="muted">Submit when finished. You can retake this mock any number of times before access ends.</p>`;
-    if (!quizzes.length) {
-      form.innerHTML = '<div class="notice">No quiz questions have been added for this exam yet.</div>';
-      return;
-    }
-    renderQuiz(quizzes);
 
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      let score = 0;
-      const answers = [];
-      quizzes.forEach((quiz) => {
-        const selected = form.querySelector(`input[name="q_${quiz.id}"]:checked`);
-        const answer = selected ? selected.value : '';
-        const correct = answer === quiz.correct_option;
-        if (correct) score += 1;
-        answers.push({ question_id: quiz.id, answer, correct });
-      });
-      result.classList.remove('hidden');
-      result.innerHTML = `You scored <strong>${score} / ${quizzes.length}</strong>. You can retake the mock again anytime before <strong>${NISM_APP.fmtDate(access.access_until)}</strong>.`;
-      await NISM_APP.saveMockAttempt({
-        userId: auth.user.id,
-        courseId,
-        score,
-        totalQuestions: quizzes.length,
-        answers
-      });
-      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+<footer class="footer">
+  <div class="container">
+    <p class="small center">© 2026 NISMSTUDY. All rights reserved. · <a href="contact-us.html">Contact</a></p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+<script src="config.js?v=29d6942176a4"></script>
+<script src="app.js?v=78af81c830d8"></script>
+<script src="proctor.js?v=17a07c0e68a4"></script>
+<script>
+(async function () {
+  const el = (id) => document.getElementById(id);
+  const loadState = el('loadState');
+
+  let paper = null, questions = [], attemptId = null, lastResult = null;
+  let selections = {}, index = 0, deadline = 0, ticker = null, startedAt = 0;
+  let session, stopMonitor, heartbeat, locked = false, submitting = false, dirty = false;
+  let pending = Promise.resolve(), revision = 0, requireFullscreen = false;
+  const queuedEvents = [];
+  let perQ = 1, neg = 0;
+
+  function show(screen) {
+    ['startScreen', 'examScreen', 'resultScreen'].forEach(s => el(s).classList.toggle('hidden', s !== screen));
+    loadState.classList.add('hidden');
+  }
+
+  function fail(html) {
+    loadState.classList.remove('hidden');
+    loadState.className = 'notice warn';
+    loadState.innerHTML = html;
+  }
+
+  function renderResultScreen(result, { auto = false, elapsedText = '—', autoShowReview = false } = {}) {
+    if (lastResult) return;
+    lastResult = result;
+    clearInterval(ticker);
+    clearInterval(heartbeat);
+    stopMonitor?.();
+    el('monitorAlert').classList.add('hidden');
+    el('resultScore').textContent = `${result.score} / ${result.maxMarks}`;
+    el('resultPct').textContent = `${result.percentage}%${auto ? ' · submitted automatically when time ran out' : ''}`;
+    el('resultVerdict').textContent = result.percentage >= 60 ? 'Above the 60% benchmark' : 'Keep practising';
+    el('rCorrect').textContent = result.correct;
+    el('rWrong').textContent = result.wrong;
+    el('rSkipped').textContent = result.skipped;
+    el('rTime').textContent = elapsedText;
+    el('reviewList').innerHTML = '';
+    el('reviewList').classList.add('hidden');
+    show('resultScreen');
+    if (autoShowReview) renderReviewList();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderReviewList() {
+    const list = el('reviewList');
+    list.classList.toggle('hidden');
+    if (list.innerHTML) return;
+
+    const items = lastResult?.review || [];
+    if (!items.length) {
+      list.innerHTML = '<div class="empty-state">No review details available for this attempt.</div>';
+      return;
+    }
+
+    list.innerHTML = items.map((q, i) => {
+      const sel = q.selected_option || null;
+      const right = String(q.correct_option || '').toUpperCase();
+      const state = !sel ? 'warn' : (sel === right ? 'ok' : 'danger');
+      const label = !sel ? 'Not answered' : (sel === right ? 'Correct' : 'Incorrect');
+      const selText = sel ? q['option_' + sel.toLowerCase()] : null;
+      const rightText = right ? q['option_' + right.toLowerCase()] : null;
+      return `<article class="card">
+          <div class="badge-row">
+            <span class="pill info">Q${i + 1}</span>
+            <span class="pill ${state}">${label}</span>
+          </div>
+          <h3 style="font-size:1.02rem;">${NISM_APP.escapeHtml(q.question_text || '')}</h3>
+          <p class="small" style="margin:6px 0;">
+            Your answer: <strong>${sel ? `${sel}. ${NISM_APP.escapeHtml(selText || '')}` : '—'}</strong><br>
+            Correct answer: <strong>${right ? `${right}. ${NISM_APP.escapeHtml(rightText || '')}` : '—'}</strong>
+          </p>
+          ${q.explanation ? `<div class="notice" style="margin-top:8px;">${NISM_APP.escapeHtml(q.explanation)}</div>` : ''}
+        </article>`;
+    }).join('');
+  }
+
+  function warning(message, fullscreen) {
+    if (lastResult) return;
+    if (fullscreen) locked = true;
+    if (!locked || fullscreen) el('warningText').textContent = message;
+    el('monitorAlert').classList.remove('hidden');
+    el('returnBtn').textContent = locked ? 'Return to fullscreen' : 'Dismiss';
+    el('questionCard').classList.toggle('hidden', locked);
+    el('palette').inert = locked;
+  }
+
+  function restore() {
+    locked = false;
+    el('monitorAlert').classList.add('hidden');
+    el('questionCard').classList.remove('hidden');
+    el('palette').inert = false;
+  }
+
+  el('returnBtn').addEventListener('click', async () => {
+    if (!locked) return restore();
+    try { if (await ExamMonitor.fullscreen()) restore(); }
+    catch { warning('Allow fullscreen to continue. Your timer is still running.', true); }
+  });
+
+  // Serialize answer snapshots so an older save cannot overwrite a newer one.
+  function report(kind) {
+    if (lastResult || submitting) return;
+    if (!['heartbeat','save'].includes(kind) && queuedEvents.length < 30) queuedEvents.push(kind);
+    pending = pending.then(async () => {
+      if (lastResult) return;
+      if (!dirty && !queuedEvents.length && kind !== 'heartbeat') return;
+      do {
+        const event = queuedEvents[0] || (dirty ? 'save' : 'heartbeat');
+        const version = revision;
+        const data = await NISM_APP.syncExam(attemptId, session, event, dirty ? {...selections} : null);
+        if (data.attemptId) return finish(data);
+        if (event === queuedEvents[0]) queuedEvents.shift();
+        if (version === revision) dirty = false;
+        el('monitorState').textContent = dirty ? 'Saving…' : 'Monitoring active · synced';
+      } while (queuedEvents.length);
+    }).catch(error => {
+      if (lastResult) return;
+      el('monitorState').textContent = 'Sync failed · retrying';
+      if (error.message === 'Inactive exam session') {
+        el('examScreen').classList.add('hidden');
+        clearInterval(heartbeat);
+        clearInterval(ticker);
+        stopMonitor?.();
+        el('monitorAlert').classList.add('hidden');
+        fail('This exam is active in another session. Continue there or return to Mock Tests.');
+      }
     });
-    actions.classList.remove('hidden');
-    retakeBtn.addEventListener('click', () => {
-      form.reset();
-      result.classList.add('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function scheduleAutosave() {
+    dirty = true;
+    revision++;
+    el('monitorState').textContent = 'Saving…';
+    report('save');
+  }
+
+  function finish(result) {
+    renderResultScreen(result, {
+      auto: result.timedOut,
+      elapsedText: NISM_APP.fmtDuration((Math.min(performance.now(), deadline) - startedAt) / 1000)
     });
+  }
+
+  try {
+    const auth = await NISM_APP.requireAuth('login.html');
+    if (!auth) return;
+
+    // Review mode for a previously submitted attempt (from dashboard).
+    const reviewId = NISM_APP.qs('review');
+    if (reviewId) {
+      const reviewData = await NISM_APP.fetchAttemptReview(reviewId);
+      if (reviewData) {
+        renderResultScreen(reviewData, { elapsedText: 'Completed', autoShowReview: true });
+        el('reviewBtn').addEventListener('click', renderReviewList);
+        return;
+      }
+    }
+
+    // Accept ?paper= (current) or ?course= (older links) and resolve a paper.
+    let paperId = NISM_APP.qs('paper');
+    const courseId = NISM_APP.qs('course');
+    if (!paperId && courseId) {
+      const list = await NISM_APP.fetchPapers(courseId);
+      if (!list.length) {
+        fail('No mock tests have been published for this course yet. <a href="mock-tests.html">Go back</a>.');
+        return;
+      }
+      paperId = list[0].id;
+    }
+    if (!paperId) {
+      fail('No mock test selected. <a href="mock-tests.html">Choose one here</a>.');
+      return;
+    }
+
+    paper = await NISM_APP.fetchPaper(paperId);
+    if (!paper) { fail('That mock test could not be found. <a href="mock-tests.html">Go back</a>.'); return; }
+
+    // The database enforces access too; this is for a clear human message.
+    const access = NISM_APP.findActiveAccess(
+      await NISM_APP.fetchAccessRecords(auth.user.id), paper.course_id);
+    if (!access) {
+      fail('Your access to this course is not active. <a href="dashboard.html">Buy access</a> to start practising.');
+      return;
+    }
+
+    const expired = NISM_APP.qs('expired');
+    if (expired) {
+      const result = await NISM_APP.syncExam(expired, null, 'submit');
+      renderResultScreen(result, { auto: result.timedOut, elapsedText: 'Completed' });
+      el('reviewBtn').addEventListener('click', renderReviewList);
+      return;
+    }
+
+    perQ = Number(paper.marks_per_question ?? 1) || 1;
+    neg = Number(paper.negative_marks_per_wrong ?? 0) || 0;
+
+    el('startType').textContent = (paper.exam_type || 'mock') === 'full' ? 'Full length test' : 'Mock test';
+    el('startTitle').textContent = NISM_APP.paperTitle(paper);
+    el('startCourse').textContent = paper.courses?.exam_name || '';
+    el('mQ').textContent = paper.total_questions;
+    el('mT').textContent = (paper.duration_minutes || 0) + ' min';
+    el('mM').textContent = paper.max_marks ?? (paper.total_questions * perQ);
+    el('mN').textContent = neg > 0 ? `-${neg}` : 'None';
+    show('startScreen');
+
+    const resumeId = NISM_APP.qs('attempt');
+    const beginBtn = el('beginBtn');
+    const beginLabel = resumeId ? 'Resume Test' : 'Begin Test';
+    beginBtn.textContent = beginLabel;
+    el('agree').addEventListener('change', () => { beginBtn.disabled = !el('agree').checked; });
+    beginBtn.addEventListener('click', async () => {
+      if (!el('agree').checked || beginBtn.disabled) return;
+      beginBtn.disabled = el('agree').disabled = true;
+      beginBtn.textContent = 'Starting…';
+      loadState.classList.add('hidden');
+      try {
+        requireFullscreen = await ExamMonitor.fullscreen();
+        session ||= crypto.randomUUID();
+        const requestedAt = performance.now();
+        const data = await NISM_APP.openExam(paper.id, session, resumeId, requireFullscreen);
+        if (data.busy) throw new Error('busy');
+        if (!data.id || !NISM_APP.validPaperQuestions(paper, data.questions)) throw new Error('invalid');
+        attemptId = data.id;
+        selections = data.selections;
+        questions = data.questions;
+        const offset = (requestedAt + performance.now()) / 2 - Date.parse(data.server_time);
+        startedAt = Date.parse(data.started_at) + offset;
+        deadline = Date.parse(data.expires_at) + offset;
+        if (!Number.isFinite(deadline)) throw new Error('invalid');
+        buildPalette();
+        render();
+        show('examScreen');
+        stopMonitor = ExamMonitor.watch(report, warning, restore);
+        if (requireFullscreen && !document.fullscreenElement) {
+          report('fullscreen_exit');
+          warning('Return to fullscreen to continue. Your timer is still running.', true);
+        }
+        heartbeat = setInterval(() => report('heartbeat'), 15000);
+        ticker = setInterval(tick, 1000);
+        tick();
+      } catch (error) {
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        el('agree').disabled = beginBtn.disabled = false;
+        beginBtn.textContent = beginLabel;
+        const messages = {
+          busy: 'This exam is open elsewhere. Close the other tab and retry after 45 seconds. The timer keeps running.',
+          'Attempt no longer active': 'This attempt has ended. Return to Mock Tests to view or score it.',
+          'Paper is incomplete': 'This paper is incomplete. No timer started. Please choose a different paper.'
+        };
+        fail(messages[error.message] || 'Unable to open the exam. Check fullscreen permissions and your connection, then retry. An existing timer continues.');
+      }
+    });
+
+    function tick() {
+      const left = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+      const t = el('timer');
+      t.textContent = NISM_APP.fmtDuration(left);
+      t.classList.toggle('low', left <= 300);
+      if (left <= 0) { clearInterval(ticker); submit(true); }
+    }
+
+    function buildPalette() {
+      el('palette').innerHTML = questions.map((q, i) =>
+        `<button type="button" data-i="${i}">${i + 1}</button>`).join('');
+      el('palette').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-i]');
+        if (!b) return;
+        index = Number(b.dataset.i);
+        render();
+      });
+    }
+
+    function refreshPalette() {
+      [...el('palette').children].forEach((b, i) => {
+        b.classList.toggle('answered', Boolean(selections[questions[i].id]));
+        b.classList.toggle('current', i === index);
+      });
+      el('answeredCount').textContent = Object.keys(selections).length;
+    }
+
+    function render() {
+      const q = questions[index];
+      el('qCounter').textContent = `Question ${index + 1} of ${questions.length}`;
+      el('qMarks').textContent = neg > 0 ? `+${perQ} / -${neg}` : `+${perQ}`;
+      el('qText').textContent = q.question_text || '';
+
+      el('qOptions').innerHTML = ['A', 'B', 'C', 'D'].map(opt => {
+        const text = q['option_' + opt.toLowerCase()];
+        if (!text) return '';
+        const checked = selections[q.id] === opt ? 'checked' : '';
+        return `<label class="option-item">
+            <input type="radio" name="q" value="${opt}" ${checked}>
+            <span><strong>${opt}.</strong> ${NISM_APP.escapeHtml(text)}</span>
+          </label>`;
+      }).join('');
+
+      el('prevBtn').disabled = index === 0;
+      el('nextBtn').textContent = index === questions.length - 1 ? 'Review' : 'Next';
+      refreshPalette();
+    }
+
+    el('qOptions').addEventListener('change', (e) => {
+      if (e.target.name !== 'q') return;
+      selections[questions[index].id] = e.target.value;
+      refreshPalette();
+      scheduleAutosave();
+    });
+
+    el('clearBtn').addEventListener('click', () => {
+      delete selections[questions[index].id];
+      render();
+      scheduleAutosave();
+    });
+    el('prevBtn').addEventListener('click', () => { if (index > 0) { index--; render(); } });
+    el('nextBtn').addEventListener('click', () => {
+      if (index < questions.length - 1) { index++; render(); }
+      else el('submitBtn').focus();
+    });
+    el('submitBtn').addEventListener('click', () => submit(false));
+
+    async function submit(auto) {
+      if (submitting || lastResult) return;
+      const unanswered = questions.length - Object.keys(selections).length;
+      if (!auto && unanswered > 0 &&
+          !confirm(`${unanswered} question(s) are unanswered. Submit anyway?`)) return;
+
+      submitting = true;
+      el('questionCard').inert = true;
+      if (ticker) clearInterval(ticker);
+      el('submitBtn').disabled = true;
+      el('submitBtn').textContent = 'Submitting…';
+      el('submitError').classList.add('hidden');
+
+      try {
+        await pending;
+        if (!lastResult) finish(await NISM_APP.syncExam(attemptId, session, 'submit', {...selections}));
+      } catch (e) {
+        submitting = false;
+        if (deadline > performance.now()) {
+          el('questionCard').inert = false;
+          ticker = setInterval(tick, 1000);
+        }
+        el('submitError').textContent = 'Submission unconfirmed. Reconnect and retry. After the deadline only answers already saved on the server count.';
+        el('submitError').classList.remove('hidden');
+        el('submitBtn').disabled = false;
+        el('submitBtn').textContent = 'Retry Submit';
+      }
+    }
+
+    el('reviewBtn').addEventListener('click', renderReviewList);
+
   } catch (error) {
     console.error(error);
-    meta.innerHTML = 'Unable to load the mock test right now.';
-  }
-
-  function renderQuiz(quizzes) {
-    form.innerHTML = quizzes.map((quiz, index) => `
-      <article class="card quiz-question">
-        <div class="badge-row"><span class="pill info">Question ${index + 1}</span></div>
-        <h3>${NISM_APP.escapeHtml(quiz.question_text)}</h3>
-        <div class="option-list">
-          ${['A','B','C','D'].map(option => `
-            <label class="option-item">
-              <input type="radio" name="q_${quiz.id}" value="${option}">
-              <span><strong>${option}.</strong> ${NISM_APP.escapeHtml(quiz['option_' + option.toLowerCase()] || '')}</span>
-            </label>`).join('')}
-        </div>
-      </article>`).join('');
+    fail(NISM_APP.friendlyError(error, 'Unable to load this mock test right now. Please refresh to try again.'));
   }
 })();
 </script>
+
 </body>
 </html>

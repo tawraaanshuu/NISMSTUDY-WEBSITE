@@ -1,143 +1,233 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mock Tests — NISMSTUDY</title>
+  <meta name="description" content="Practise 3,949 NISM questions across eight exams for free. Review your score and explanations after each set.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23059669'/%3E%3Ctext x='32' y='43' font-family='Arial' font-size='28' font-weight='bold' fill='white' text-anchor='middle'%3ENS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=6e30126cb754">
+  <link rel="canonical" href="https://nismstudy.in/mock-tests.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NISMSTUDY">
+  <meta property="og:title" content="NISM Mock Tests — NISMSTUDY">
+  <meta property="og:description" content="Practise 3,949 NISM questions across eight exams for free. Review your score and explanations after each set.">
+  <meta property="og:url" content="https://nismstudy.in/mock-tests.html">
+  <meta property="og:image" content="https://nismstudy.in/og-image.png">
+  <meta property="og:locale" content="en_IN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NISM Mock Tests — NISMSTUDY">
+  <meta name="twitter:description" content="Practise 3,949 NISM questions across eight exams for free. Review your score and explanations after each set.">
+  <meta name="twitter:image" content="https://nismstudy.in/og-image.png">
   <meta name="theme-color" content="#059669">
-  <title>My Mock Tests | NISMSTUDY</title>
-
-  <link rel="stylesheet" href="styles.css?v=emerald-20261219" />
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/config.js"></script>
-  <script src="/app.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <a href="/" class="brand">NISMSTUDY</a>
-      <nav>
-        <a href="/">Home</a>
-        <a href="/courses.html">Courses</a>
-        <a href="/mock-tests.html" class="active">Mock Tests</a>
-        <button id="logoutBtn" class="btn btn-secondary" type="button">Logout</button>
-      </nav>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="header">
+  <div class="container nav">
+    <a class="brand" href="index.html">
+      <span class="brand-badge">NS</span>
+      <span>NISMSTUDY</span>
+    </a>
+    <input type="checkbox" id="navToggle" class="nav-toggle-box">
+    <label for="navToggle" class="nav-toggle" aria-label="Toggle navigation">☰</label>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="courses.html">Courses</a>
+      <a href="mock-tests.html" class="active">Mock Tests</a>
+      <a href="free-materials.html">Free Materials</a>
+      <a href="faq.html">FAQ</a>
+      <a href="contact-us.html">Contact</a>
+    </nav>
+    <div class="nav-actions" id="navActions">
+      <a class="btn btn-secondary" href="login.html?next=mock-tests.html">Login</a>
     </div>
-  </header>
+  </div>
+</header>
 
-  <main class="container">
-    <section class="page-hero">
-      <h1>My Mock Tests</h1>
-      <p>This page is visible only after login and only for active paid course access.</p>
-    </section>
+<main id="main">
+  <section id="freePractice" class="container"><p role="status">Loading free practice sets…</p></section>
+  <div hidden id="enrolledTests">
+  <section class="page-hero">
+    <div class="container">
+      <span class="kicker">Practice zone</span>
+      <h1>My mock tests</h1>
+      <p>Your purchased exams and mock tests appear here. Attempts are unlimited while your access is active.</p>
+    </div>
+  </section>
 
-    <div id="mockState" class="page-state">Checking access...</div>
-    <section id="mockCourses" class="stack-list"></section>
-  </main>
+  <section class="section">
+    <div class="container">
+      <div id="mockState"><div class="card"><p class="muted">Checking your access…</p></div></div>
+      <div id="mockList" class="stack" style="margin-top:14px;"></div>
+    </div>
+  </section>
+  </div>
+</main>
 
-  <script>
-    function escapeHtml(value) {
-      return String(value || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
+<footer class="footer">
+  <div class="container footer-grid">
+    <div>
+      <div class="brand">
+        <span class="brand-badge">NS</span>
+        <span>NISMSTUDY</span>
+      </div>
+      <p class="small">Your trusted partner for NISM, NCFM and financial market exam preparation.</p>
+      <p class="small">1/3325 F/F Ramnagar Ext., Shahdara, Delhi 110032</p>
+      <p class="small">Email: <a href="mailto:info@nismstudy.in">info@nismstudy.in</a></p>
+    </div>
+    <div>
+      <h3>Quick Links</h3>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="courses.html">Courses</a>
+        <a href="mock-tests.html">Mock Tests</a>
+        <a href="free-materials.html">Free Materials</a>
+        <a href="login.html?next=mock-tests.html">Login</a>
+      </div>
+    </div>
+    <div>
+      <h3>Support</h3>
+      <div class="support-links">
+        <a href="contact-us.html">Contact Us</a>
+        <a href="careers.html">Careers</a>
+        <a href="faq.html">FAQ</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="refund-policy.html">Refund Policy</a>
+        <a href="terms-and-conditions.html">Terms &amp; Conditions</a>
+        <a href="cancellation-policy.html">Cancellation Policy</a>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <hr class="sep">
+    <p class="small">© 2026 NISMSTUDY. All rights reserved.</p>
+  </div>
+</footer>
 
-    function quizRow(quiz) {
-      const title = escapeHtml(quiz.title);
-      const qCount = Number(quiz.question_count || 0);
-      const duration = Number(quiz.duration_minutes || 0);
+<script src="config.js?v=29d6942176a4"></script>
+<script src="app.js?v=78af81c830d8"></script>
+<script src="practice.js?v=c422bf2880b6"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+<script>
+(async function () {
+  if (!NISM_APP.qs('course')) return;
+  document.getElementById('enrolledTests').hidden = false;
+  const stateEl = document.getElementById('mockState');
+  const listEl = document.getElementById('mockList');
+  const navActions = document.getElementById('navActions');
 
-      return `
-        <li class="quiz-row">
-          <div>
-            <strong>${title}</strong>
-            <div class="muted">${qCount || '--'} questions · ${duration || '--'} mins</div>
+  function loggedOutView() {
+    const next = encodeURIComponent('mock-tests.html' + window.location.search);
+    stateEl.innerHTML = `
+      <div class="grid-2">
+        <div class="card">
+          <h3>Login to see your mock tests</h3>
+          <p class="muted">Free sets are available above. Sign in to check existing enrollments.</p>
+          <div class="action-row" style="margin-top:14px;">
+            <a class="btn btn-primary" href="login.html?next=mock-tests.html">Login</a>
+            <a class="btn btn-secondary" href="courses.html">Browse Courses</a>
           </div>
-        </li>
-      `;
-    }
-
-    function courseBlock(course, quizzes, formatDate) {
-      const accessUntil = course.enrollment?.access_until
-        ? `Access until ${escapeHtml(formatDate(course.enrollment.access_until))}`
-        : 'Active access';
-
-      const quizHtml = quizzes.length
-        ? quizzes.map(quizRow).join('')
-        : `<li class="quiz-row"><div>No live quizzes are mapped to this course yet.</div></li>`;
-
-      return `
-        <article class="course-tests-card">
-          <div class="course-tests-card__header">
-            <div>
-              <h2>${escapeHtml(course.title)}</h2>
-              <p class="muted">${accessUntil}</p>
-            </div>
-            <a class="btn btn-primary" href="/course-detail.html?slug=${encodeURIComponent(course.slug)}">
-              Open course tests
-            </a>
-          </div>
-
-          <ul class="quiz-list">
-            ${quizHtml}
+        </div>
+        <div class="card">
+          <h3>What you get</h3>
+          <ul class="inline-list">
+            <li>Full-length mocks matching the real exam pattern</li>
+            <li>Unlimited attempts during your access window</li>
+            <li>Instant scoring after every attempt</li>
+            <li>See Courses for current prices and availability</li>
           </ul>
-        </article>
-      `;
+        </div>
+      </div>`;
+    for (const link of document.querySelectorAll('a[href^="login.html?next="]')) {
+      link.href = 'login.html?next=' + next;
+    }
+  }
+
+  try {
+    const { client, user } = await NISM_APP.getSession();
+    if (!client || !user) {
+      loggedOutView();
+      return;
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      const app = window.NISMApp;
-      const stateEl = document.getElementById('mockState');
-      const listEl = document.getElementById('mockCourses');
-      const logoutBtn = document.getElementById('logoutBtn');
+    navActions.innerHTML = `
+      <a class="btn btn-secondary" href="dashboard.html">Dashboard</a>
+      <button class="btn btn-ghost" id="logoutBtn" type="button">Logout</button>`;
+    document.getElementById('logoutBtn').addEventListener('click', () => NISM_APP.signOutUser());
 
-      logoutBtn.addEventListener('click', async () => {
-        try {
-          await app.signOut();
-        } catch (err) {
-          console.error(err);
-          alert('Unable to logout right now.');
-        }
-      });
+    const records = await NISM_APP.fetchAccessRecords(user.id);
+    const now = Date.now();
+    const courseId = NISM_APP.qs('course');
+    const active = records.filter(r => (!courseId || courseId === r.course_id) &&
+      new Date(r.access_until).getTime() > now);
 
+    if (!active.length) {
+      stateEl.innerHTML = `
+        <div class="empty-state">
+          <p>No active access was found for this selection.</p>
+          <a class="btn btn-primary" href="courses.html">Browse courses</a>
+        </div>`;
+      return;
+    }
+
+    stateEl.innerHTML = '';
+
+    // Each course holds several papers, so list them rather than guessing one.
+    const blocks = await Promise.all(active.map(async (record) => {
+      const course = record.courses || {};
+      const title = NISM_APP.escapeHtml(course.exam_name || course.title || 'NISM Exam');
+      const until = NISM_APP.fmtDate(record.access_until);
+      const daysLeft = NISM_APP.daysRemaining(record.access_until);
+
+      let progress;
       try {
-        const user = await app.requireAuth();
-        if (!user) return;
-
-        await app.upsertProfile();
-
-        const courses = await app.getAccessibleCourses(user.id);
-
-        if (!courses.length) {
-          stateEl.innerHTML = `
-            <div class="empty-state">
-              <p>You do not have any active paid course access right now.</p>
-              <a class="btn btn-primary" href="/courses.html">Browse courses</a>
-            </div>
-          `;
-          listEl.innerHTML = '';
-          return;
-        }
-
-        const results = await Promise.all(
-          courses.map(async (course) => {
-            const quizzes = await app.getCourseQuizzes(course.id);
-            return { course, quizzes };
-          })
-        );
-
-        stateEl.textContent = '';
-        listEl.innerHTML = results
-          .map(({ course, quizzes }) => courseBlock(course, quizzes, app.formatDate))
-          .join('');
+        progress = await NISM_APP.fetchCourseProgress(user.id, record.course_id);
       } catch (err) {
         console.error(err);
-        stateEl.textContent = 'Unable to load your mock tests right now.';
+        return `<article class="card"><h3>${title}</h3><div class="notice warn">${NISM_APP.friendlyError(err, 'Could not load your tests. Please refresh.')}</div></article>`;
       }
-    });
-  </script>
+      const { papers, byPaper } = progress;
+
+      const papersHtml = papers.length
+        ? `<div class="grid-3" style="margin-top:14px;">` + papers.map(p => {
+            const links = NISM_APP.paperLinks(p, byPaper[p.id]);
+            const type = (p.exam_type || 'mock') === 'full' ? 'Full length' : 'Mock';
+            return `
+              <article class="card card-compact card-hover">
+                <div class="badge-row"><span class="pill info">${type}</span></div>
+                <h4 style="margin:2px 0 6px;">${NISM_APP.escapeHtml(NISM_APP.paperTitle(p))}</h4>
+                <p class="small" style="margin:0 0 12px;">
+                  ${p.duration_minutes || '—'} min${
+                    Number(p.negative_marks_per_wrong) > 0 ? ` · -${p.negative_marks_per_wrong} negative` : ''}
+                </p>
+                <a class="btn btn-primary btn-block" href="${NISM_APP.escapeHtml(links.start)}">${links.label}</a>
+                ${links.expired ? `<a class="btn btn-ghost" href="${NISM_APP.escapeHtml(links.expired)}">Score expired test</a>` : ''}
+                ${links.review ? `<a class="btn btn-ghost" href="${NISM_APP.escapeHtml(links.review)}">Review answers</a>` : ''}
+              </article>`;
+          }).join('') + `</div>`
+        : `<div class="empty-state" style="margin-top:14px;">No mock tests have been published for this course yet.</div>`;
+
+      return `
+        <article class="card">
+          <div class="badge-row">
+            <span class="status-pill ok">Active — ${daysLeft} day(s) left</span>
+            <span class="pill">${papers.length} test${papers.length === 1 ? '' : 's'}</span>
+          </div>
+          <h3 style="margin-bottom:4px;">${title}</h3>
+          <p class="muted" style="margin:0;">Unlimited attempts until <strong>${until}</strong>.</p>
+          ${papersHtml}
+        </article>`;
+    }));
+
+    listEl.innerHTML = blocks.join('');
+  } catch (error) {
+    console.error(error);
+    stateEl.innerHTML = `<div class="notice warn">${NISM_APP.friendlyError(error, 'Unable to load your mock tests right now. Please try again shortly.')}</div>`;
+  }
+})();
+</script>
 </body>
 </html>

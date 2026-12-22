@@ -1,95 +1,210 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Courses — NISMSTUDY</title>
+  <meta name="description" content="Browse every NISM certification we cover. Each exam includes a full question bank and unlimited timed mock tests for 15 days.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23059669'/%3E%3Ctext x='32' y='43' font-family='Arial' font-size='28' font-weight='bold' fill='white' text-anchor='middle'%3ENS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=6e30126cb754">
+  <link rel="canonical" href="https://nismstudy.in/courses.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NISMSTUDY">
+  <meta property="og:title" content="NISM Courses & Question Banks — NISMSTUDY">
+  <meta property="og:description" content="Browse every NISM certification we cover. Each exam includes a full question bank and unlimited timed mock tests for 15 days.">
+  <meta property="og:url" content="https://nismstudy.in/courses.html">
+  <meta property="og:image" content="https://nismstudy.in/og-image.png">
+  <meta property="og:locale" content="en_IN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NISM Courses & Question Banks — NISMSTUDY">
+  <meta name="twitter:description" content="Browse every NISM certification we cover. Each exam includes a full question bank and unlimited timed mock tests for 15 days.">
+  <meta name="twitter:image" content="https://nismstudy.in/og-image.png">
   <meta name="theme-color" content="#059669">
-  <title>Courses | NISMSTUDY</title>
-
-  <link rel="stylesheet" href="styles.css?v=emerald-20261219" />
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/config.js"></script>
-  <script src="/app.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <a href="/" class="brand">NISMSTUDY</a>
-      <nav>
-        <a href="/">Home</a>
-        <a href="/courses.html" class="active">Courses</a>
-        <a href="/login.html">Login</a>
-      </nav>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="header">
+  <div class="container nav">
+    <a class="brand" href="index.html">
+      <span class="brand-badge">NS</span>
+      <span>NISMSTUDY</span>
+    </a>
+    <input type="checkbox" id="navToggle" class="nav-toggle-box">
+    <label for="navToggle" class="nav-toggle" aria-label="Toggle navigation">☰</label>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="courses.html" class="active">Courses</a>
+      <a href="mock-tests.html">Mock Tests</a>
+      <a href="free-materials.html">Free Materials</a>
+      <a href="faq.html">FAQ</a>
+      <a href="contact-us.html">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-secondary" href="login.html" id="navAuthBtn">Login</a>
     </div>
-  </header>
+  </div>
+</header>
 
-  <main class="container">
-    <section class="page-hero">
-      <h1>All NISM Courses</h1>
-      <p>Browse all live courses. Login is required only for dashboard, mock tests, and paid access.</p>
-    </section>
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <span class="kicker">Course catalogue</span>
+      <h1>All NISM courses</h1>
+      <p>Choose a series to practise free. Each set shows its current question count and review status.</p>
+    </div>
+  </section>
 
-    <div id="coursesState" class="page-state">Loading courses...</div>
-    <section id="coursesGrid" class="course-grid"></section>
-  </main>
+  <section class="section">
+    <div class="container">
+      <div id="coursesState" role="status"></div>
+      <section id="cataloguePreview" class="card" hidden>
+        <h2>Exam guide</h2>
+        <p class="muted">Try <a href="mock-tests.html">free practice</a> or browse the workbook list.</p>
+        <ul class="inline-list">
+          <li>NISM Series VIII: Equity Derivatives</li>
+          <li>NISM Series V-A: Mutual Fund Distributors</li>
+          <li>NISM Series I: Currency Derivatives</li>
+          <li>NISM Series VI: Depository Operations</li>
+          <li>NISM Series VII: Securities Operations &amp; Risk Management</li>
+          <li>NISM Series X-A: Investment Adviser (Level 1)</li>
+          <li>NISM Series X-B: Investment Adviser (Level 2)</li>
+          <li>NISM Series XVI: Commodity Derivatives</li>
+        </ul>
+        <a class="btn btn-secondary" href="free-materials.html">Find a workbook</a>
+      </section>
+      <div id="coursesGrid" class="grid-3" style="margin-top:14px;">
+        <div class="card"><p class="muted">Loading courses…</p></div>
+      </div>
+    </div>
+  </section>
+</main>
 
-  <script>
-    function escapeHtml(value) {
-      return String(value || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+<footer class="footer">
+  <div class="container footer-grid">
+    <div>
+      <div class="brand">
+        <span class="brand-badge">NS</span>
+        <span>NISMSTUDY</span>
+      </div>
+      <p class="small">Your trusted partner for NISM, NCFM and financial market exam preparation.</p>
+      <p class="small">1/3325 F/F Ramnagar Ext., Shahdara, Delhi 110032</p>
+      <p class="small">Email: <a href="mailto:info@nismstudy.in">info@nismstudy.in</a></p>
+    </div>
+    <div>
+      <h3>Quick Links</h3>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="courses.html">Courses</a>
+        <a href="mock-tests.html">Mock Tests</a>
+        <a href="free-materials.html">Free Materials</a>
+        <a href="login.html">Login</a>
+      </div>
+    </div>
+    <div>
+      <h3>Support</h3>
+      <div class="support-links">
+        <a href="contact-us.html">Contact Us</a>
+        <a href="careers.html">Careers</a>
+        <a href="faq.html">FAQ</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="refund-policy.html">Refund Policy</a>
+        <a href="terms-and-conditions.html">Terms &amp; Conditions</a>
+        <a href="cancellation-policy.html">Cancellation Policy</a>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <hr class="sep">
+    <p class="small">© 2026 NISMSTUDY. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+<script src="config.js?v=29d6942176a4"></script>
+<script src="app.js?v=78af81c830d8"></script>
+<script>
+(async function () {
+  const stateEl = document.getElementById('coursesState');
+  const gridEl = document.getElementById('coursesGrid');
+  const navAuthBtn = document.getElementById('navAuthBtn');
+
+  let loggedIn = false, access = [];
+  try {
+    const { user } = await NISM_APP.getSession();
+    loggedIn = Boolean(user);
+    if (loggedIn) {
+      navAuthBtn.textContent = 'Dashboard';
+      navAuthBtn.href = 'dashboard.html';
+      access = await NISM_APP.fetchAccessRecords(user.id);
     }
+  } catch (error) {
+    /* Session check is best-effort; the catalogue still renders. */
+  }
 
-    function courseCard(course) {
-      const slug = encodeURIComponent(course.slug);
-      const title = escapeHtml(course.title);
-      const desc = escapeHtml(course.short_description || 'Complete course with mock tests and exam preparation.');
-      const price = escapeHtml(course.price_label || 'Rs 329 + GST');
-
-      return `
-        <article class="course-card">
-          <div class="course-card__body">
-            <span class="badge">Live course</span>
-            <h3>${title}</h3>
-            <p>${desc}</p>
-
-            <div class="course-card__meta">
-              <span>${price}</span>
-            </div>
-
-            <div class="course-card__actions">
-              <a class="btn btn-primary" href="/course-detail.html?slug=${slug}">View details</a>
-              <a class="btn btn-secondary" href="/login.html?next=${encodeURIComponent('/course-detail.html?slug=' + course.slug)}">Login to continue</a>
-            </div>
-          </div>
-        </article>
-      `;
+  function courseCard(course) {
+    const title = NISM_APP.escapeHtml(course.exam_name || course.title || 'NISM Exam');
+    if (!NISM_APP.cfg().functionsUrl) {
+      return `<article class="card card-hover course-card"><span class="tag">Free practice</span>
+        <h3>${title}</h3><p class="muted">Choose a set and review explanations after you submit.</p>
+        <div class="actions"><a class="btn btn-primary" href="mock-tests.html?slug=${encodeURIComponent(course.slug)}">View practice sets</a></div></article>`;
     }
+    const desc = NISM_APP.escapeHtml(course.description || 'Complete question bank with unlimited mock tests and explanations.');
+    const price = NISM_APP.money(course.price);
+    const days = Number(course.mock_duration_days || 15);
+    const live = NISM_APP.canPurchase(course);
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      const stateEl = document.getElementById('coursesState');
-      const gridEl = document.getElementById('coursesGrid');
+    // An exam whose question bank is not loaded yet must not be sellable —
+    // taking Rs 329 for an empty mock is the one mistake worth guarding.
+    const owned = NISM_APP.findActiveAccess(access, course.id);
+    const checkout = 'checkout.html?course=' + encodeURIComponent(course.id);
+    const cta = owned
+      ? `<a class="btn btn-primary" href="mock-tests.html?course=${encodeURIComponent(course.id)}">My tests</a>`
+      : !live
+      ? `<button class="btn btn-secondary" type="button" disabled>Coming soon</button>`
+      : loggedIn
+        ? `<a class="btn btn-primary" href="${checkout}">Buy Access</a>`
+        : `<a class="btn btn-primary" href="login.html?next=${encodeURIComponent(checkout)}">Login to Buy</a>`;
+    const tag = owned ? '<span class="tag">Active access</span>' : live
+      ? '<span class="tag">Live course</span>'
+      : '<span class="tag">Sales paused</span>';
+    const priceLine = owned ? `<p class="small">Access until ${NISM_APP.fmtDate(owned.access_until)}</p>` : live
+      ? `<p class="price">${price} <span class="small">· ${days} days unlimited mocks</span></p>`
+      : `<p class="small muted">Not on sale right now. <a href="free-materials.html">Find a free workbook</a>.</p>`;
 
-      try {
-        const courses = await window.NISMApp.getLiveCourses();
+    return `
+      <article class="card card-hover course-card">
+        ${tag}
+        <h3>${title}</h3>
+        <p class="muted">${desc}</p>
+        ${priceLine}
+        <div class="actions">${cta}</div>
+      </article>`;
+  }
 
-        if (!courses.length) {
-          stateEl.textContent = 'No live courses available right now.';
-          gridEl.innerHTML = '';
-          return;
-        }
-
-        stateEl.textContent = '';
-        gridEl.innerHTML = courses.map(courseCard).join('');
-      } catch (err) {
-        console.error(err);
-        stateEl.textContent = 'Unable to load courses right now.';
-      }
-    });
-  </script>
+  try {
+    const courses = await NISM_APP.fetchPublishedCourses();
+    if (!courses.length) {
+      gridEl.innerHTML = '';
+      stateEl.innerHTML = '<div class="empty-state">No courses are published right now. Check back soon or <a href="contact-us.html">contact us</a>.</div>';
+      return;
+    }
+    // Sellable exams first; "coming soon" should not head the catalogue.
+    const slug = NISM_APP.qs('slug');
+    const selected = slug && courses.find(course => course.slug === slug);
+    const rank = course => course === selected ? 2 : Number(NISM_APP.canPurchase(course));
+    const ordered = courses.slice().sort((a, b) => rank(b) - rank(a));
+    stateEl.innerHTML = slug && !selected
+      ? '<p class="notice">That exam is not listed. Here are the current courses.</p>' : '';
+    gridEl.innerHTML = ordered.map(courseCard).join('');
+  } catch (error) {
+    console.error(error);
+    document.getElementById('cataloguePreview').hidden = false;
+    gridEl.innerHTML = '';
+    stateEl.innerHTML = `<div class="notice warn">${NISM_APP.friendlyError(error, 'Unable to load courses right now. Please try again shortly.')} <a href="courses.html">Retry</a> · <a href="free-materials.html">Free workbooks</a></div>`;
+  }
+})();
+</script>
 </body>
 </html>

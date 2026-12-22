@@ -3,13 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NISMSTUDY — NISM &amp; NCFM Exam Preparation, Mock Tests &amp; Study Material</title>
+  <meta name="description" content="Practise for NISM certification with free practice sets and answer explanations. Find your exam and the official NISM workbook portal.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23059669'/%3E%3Ctext x='32' y='43' font-family='Arial' font-size='28' font-weight='bold' fill='white' text-anchor='middle'%3ENS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=6e30126cb754">
+  <link rel="canonical" href="https://nismstudy.in/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NISMSTUDY">
+  <meta property="og:title" content="NISMSTUDY — Free NISM practice sets and study materials">
+  <meta property="og:description" content="Practise for NISM certification with free practice sets and answer explanations. Find your exam and the official NISM workbook portal.">
+  <meta property="og:url" content="https://nismstudy.in/">
+  <meta property="og:image" content="https://nismstudy.in/og-image.png">
+  <meta property="og:locale" content="en_IN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NISMSTUDY — Free NISM practice sets and study materials">
+  <meta name="twitter:description" content="Practise for NISM certification with free practice sets and answer explanations. Find your exam and the official NISM workbook portal.">
+  <meta name="twitter:image" content="https://nismstudy.in/og-image.png">
   <meta name="theme-color" content="#059669">
-  <title>NISMSTUDY - Home</title>
-  <meta name="description" content="NISMSTUDY static site pages">
-  <link rel="stylesheet" href="app.css?v=emerald-20261219">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"NISMSTUDY","url":"https://nismstudy.in/","description":"NISM certification exam preparation \u2014 question banks, mock tests and free workbooks.","email":"info@nismstudy.in","address":{"@type":"PostalAddress","streetAddress":"1/3325 F/F Ramnagar Ext., Shahdara","addressLocality":"Delhi","postalCode":"110032","addressCountry":"IN"}}</script>
 </head>
 <body>
 
+<a class="skip-link" href="#main">Skip to content</a>
 
 <header class="header">
   <div class="container nav">
@@ -17,11 +32,14 @@
       <span class="brand-badge">NS</span>
       <span>NISMSTUDY</span>
     </a>
+    <input type="checkbox" id="navToggle" class="nav-toggle-box">
+    <label for="navToggle" class="nav-toggle" aria-label="Toggle navigation">☰</label>
     <nav class="nav-links">
-      <a href="index.html">Home</a>
+      <a href="index.html" class="active">Home</a>
       <a href="courses.html">Courses</a>
       <a href="mock-tests.html">Mock Tests</a>
       <a href="free-materials.html">Free Materials</a>
+      <a href="faq.html">FAQ</a>
       <a href="contact-us.html">Contact</a>
     </nav>
     <div class="nav-actions">
@@ -31,47 +49,64 @@
   </div>
 </header>
 
-<main>
+<main id="main">
   <section class="hero">
     <div class="container hero-grid">
       <div>
-        <span class="kicker">Trusted preparation for NISM, NCFM and finance exams</span>
-        <h1>Master your certification journey with focused study support.</h1>
-        <p>Updated learning resources, curated courses and guided support for candidates preparing for NISM and related market certifications.</p>
-        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:20px;">
-          <a class="btn btn-primary" href="courses.html">Explore Courses</a>
-          <a class="btn btn-secondary" href="mock-tests.html">Browse Mock Tests</a>
+        <span class="kicker">Trusted NISM &amp; NCFM exam preparation</span>
+        <h1>Prepare for your NISM exam with free practice sets.</h1>
+        <p class="lead">Choose your exam, answer at your own pace and review your score with explanations. No sign-in or payment required.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="mock-tests.html">Start free practice</a>
+          <a class="btn btn-secondary btn-lg" href="free-materials.html">Find Free Workbooks</a>
         </div>
       </div>
-      <div class="card">
-        <h3>What changed on this homepage</h3>
+      <div class="card card-hover">
+        <div class="badge-row"><span class="pill ok">Free practice</span></div>
+        <h3>Start with a checked paper</h3>
         <ul class="inline-list">
-          <li>No success-rate section or pass-rate claims on public home.</li>
-          <li>No public dashboard promo on home UI.</li>
-          <li>Popular Courses is Supabase-driven.</li>
-          <li>Support teaser is Supabase-driven.</li>
-          <li>Payment flows and important paths remain untouched.</li>
+          <li><strong>Series V-A</strong> · Mutual Fund Distributors</li>
+          <li>Set 1 has 50 questions and Set 9 has 100</li>
+          <li>Both sets were checked against the workbook</li>
+          <li>Other sets are drafts and may contain errors</li>
         </ul>
+        <div style="margin-top:16px;">
+          <a class="btn btn-primary btn-block" href="mock-tests.html?slug=nism-series-v-a-mutual-fund-distributors&amp;paper=1">Start Set 1</a>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="section">
+    <div class="container grid-4">
+      <div class="metric"><strong>8</strong><span class="small">Exam series</span></div>
+      <div class="metric"><strong>3,949</strong><span class="small">Practice questions</span></div>
+      <div class="metric"><strong>80</strong><span class="small">Practice sets</span></div>
+      <div class="metric"><strong>Free</strong><span class="small">No payment required</span></div>
+    </div>
+  </section>
+
+  <section class="section">
     <div class="container">
-      <h2>Why learners choose NISMSTUDY</h2>
-      <p class="lead">A clean public homepage focused on course discovery and support.</p>
+      <div class="section-head">
+        <h2>Why learners choose NISMSTUDY</h2>
+        <p class="lead">Practise in short sessions and check the workbook when a topic needs more attention.</p>
+      </div>
       <div class="grid-3">
-        <article class="card feature">
-          <h3>Updated study resources</h3>
-          <p class="muted">Course content and practice material designed around current exam expectations.</p>
+        <article class="card card-hover">
+          <div class="feature-icon">📚</div>
+          <h3>Check your answers</h3>
+          <p class="muted">Submit a set to review each question, your selection and the explanation.</p>
         </article>
-        <article class="card feature">
-          <h3>Exam-focused preparation</h3>
-          <p class="muted">Structured modules, mock tests and concise revision support where it matters most.</p>
+        <article class="card card-hover">
+          <div class="feature-icon">⏱️</div>
+          <h3>Flexible practice</h3>
+          <p class="muted">Move between questions or jump to a specific number. Return to your unfinished set in the same browser tab.</p>
         </article>
-        <article class="card feature">
+        <article class="card card-hover">
+          <div class="feature-icon">🤝</div>
           <h3>Human support</h3>
-          <p class="muted">Get help with access, enrolment guidance and course selection through the support pages below.</p>
+          <p class="muted">Stuck with access, enrolment or exam selection? A real person answers at <a href="mailto:info@nismstudy.in">info@nismstudy.in</a>.</p>
         </article>
       </div>
     </div>
@@ -79,20 +114,55 @@
 
   <section class="section" id="popular-courses">
     <div class="container">
-      <h2>Popular Courses</h2>
-      <p class="lead">This section is now ready to render directly from Supabase.</p>
+      <div class="section-head">
+        <h2>Popular courses</h2>
+        <p class="lead">Check availability or explore the free study materials.</p>
+      </div>
       <div id="popularCoursesList" class="grid-3">
-        <div class="card"><p class="muted">Loading popular courses...</p></div>
+        <div class="empty-state" style="grid-column:1/-1;"><a href="mock-tests.html">Explore all free sets</a> or <a href="courses.html">browse by exam</a>.</div>
+      </div>
+      <div class="center" style="margin-top:22px;">
+        <a class="btn btn-secondary" href="courses.html">View all courses</a>
       </div>
     </div>
   </section>
 
-  <section class="section" id="support">
+  <section class="section">
     <div class="container">
-      <h2>Support</h2>
-      <p class="lead">Backend-driven teaser content for the public home page.</p>
-      <div id="homeSupportTeaser">
-        <div class="card"><p class="muted">Loading support content...</p></div>
+      <div class="section-head">
+        <h2>How it works</h2>
+        <p class="lead">Start a practice session in three steps.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="badge-row"><span class="pill info">Step 1</span></div>
+          <h3>Choose an exam</h3>
+          <p class="muted">Select one of eight series in Mock Tests. No account is needed.</p>
+        </article>
+        <article class="card">
+          <div class="badge-row"><span class="pill info">Step 2</span></div>
+          <h3>Pick a set</h3>
+          <p class="muted">Look for the number of questions and review status. Partial sets include all questions available so far.</p>
+        </article>
+        <article class="card">
+          <div class="badge-row"><span class="pill info">Step 3</span></div>
+          <h3>Review your score</h3>
+          <p class="muted">Submit your answers to see what you missed. Each correct answer earns one point, with no deductions.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section">
+    <div class="container">
+      <div class="card center" style="padding:44px 26px;">
+        <h2 style="margin-top:0;">Ready to start preparing?</h2>
+        <p class="muted" style="max-width:52ch;margin:8px auto 22px;">Choose your exam or start with a free workbook from NISM.</p>
+        <div class="action-row" style="justify-content:center;">
+          <a class="btn btn-primary btn-lg" href="courses.html">Browse Courses</a>
+          <a class="btn btn-secondary btn-lg" href="free-materials.html">Free Materials</a>
+        </div>
       </div>
     </div>
   </section>
@@ -123,12 +193,12 @@
       <h3>Support</h3>
       <div class="support-links">
         <a href="contact-us.html">Contact Us</a>
-<a href="careers.html">Careers</a>
-<a href="privacy-policy.html">Privacy Policy</a>
-<a href="refund-policy.html">Refund Policy</a>
-<a href="terms-and-conditions.html">Terms &amp; Conditions</a>
-<a href="cancellation-policy.html">Cancellation Policy</a>
-<a href="faq.html">FAQ</a>
+        <a href="careers.html">Careers</a>
+        <a href="faq.html">FAQ</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="refund-policy.html">Refund Policy</a>
+        <a href="terms-and-conditions.html">Terms &amp; Conditions</a>
+        <a href="cancellation-policy.html">Cancellation Policy</a>
       </div>
     </div>
   </div>
@@ -138,116 +208,46 @@
   </div>
 </footer>
 
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js?v=29d6942176a4"></script>
+<script src="app.js?v=78af81c830d8"></script>
 <script>
-  window.NISM_SUPABASE_CONFIG = window.NISM_SUPABASE_CONFIG || {
-    url: '',
-    anonKey: '',
-    coursesTable: 'courses',
-    supportTable: 'home_support_content'
-  };
+(async function () {
+  const coursesTarget = document.getElementById('popularCoursesList');
+  // Do not contact the database for a sales listing while checkout is closed.
+  if (!NISM_APP.cfg().functionsUrl) return;
 
-  async function createSupabaseClient() {
-    const cfg = window.NISM_SUPABASE_CONFIG || {};
-    if (!cfg.url || !cfg.anonKey || !window.supabase || !window.supabase.createClient) {
-      return null;
-    }
-    return window.supabase.createClient(cfg.url, cfg.anonKey);
-  }
-
-  function escapeHtml(value) {
-    return String(value ?? '')
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#39;');
-  }
-
-  async function loadPopularCourses() {
-    const target = document.getElementById('popularCoursesList');
-    if (!target) return;
-
-    const client = await createSupabaseClient();
-    if (!client) {
-      target.innerHTML = '<div class="empty-state">Popular courses will load from Supabase once <code>window.NISM_SUPABASE_CONFIG</code> is set with your project URL, anon key and table names.</div>';
-      return;
-    }
-
-    const table = window.NISM_SUPABASE_CONFIG.coursesTable || 'courses';
-    const { data, error } = await client
-      .from(table)
-      .select('id, title, exam_name, price, description, display_order')
-      .order('display_order', { ascending: true })
-      .limit(6);
-
-    if (error || !data || !data.length) {
-      target.innerHTML = '<div class="empty-state">Unable to load popular courses right now.</div>';
-      return;
-    }
-
-    target.innerHTML = data.map(item => `
-      <article class="card course-card">
-        <span class="tag">${escapeHtml(item.exam_name || 'Popular')}</span>
-        <h3>${escapeHtml(item.title)}</h3>
-        <p class="muted">${escapeHtml(item.description || 'Structured preparation with updated study material and practice support.')}</p>
-        <div class="price">${escapeHtml(item.price ? ('Rs ' + String(item.price).replace(/^Rs\s*/i, '').trim()) : 'Rs 329')}</div>
-        <a class="btn btn-secondary" href="login.html">Login to continue</a>
-      </article>
-    `).join('');
-  }
-
-  async function loadHomeSupport() {
-    const target = document.getElementById('homeSupportTeaser');
-    if (!target) return;
-
-    const client = await createSupabaseClient();
-    if (!client) {
-      target.innerHTML = '<div class="empty-state">Home support teaser is ready for Supabase. Configure <code>window.NISM_SUPABASE_CONFIG</code> to fetch live support content.</div>';
-      return;
-    }
-
-    const table = window.NISM_SUPABASE_CONFIG.supportTable || 'home_support_content';
-    const { data, error } = await client
-      .from(table)
-      .select('title, body, cta_text, cta_href, status_text')
-      .limit(1)
-      .maybeSingle();
-
-    if (error || !data) {
-      target.innerHTML = '<div class="empty-state">Unable to load support content right now.</div>';
-      return;
-    }
-
-    target.innerHTML = `
-      <div class="card info-card">
-        <span class="status-pill">${escapeHtml(data.status_text || 'Support available')}</span>
-        <h3>${escapeHtml(data.title || 'Need help choosing the right NISM course?')}</h3>
-        <p class="muted">${escapeHtml(data.body || 'Reach out to our team for guidance on course selection, access and learning support.')}</p>
-        <div class="grid-2">
-          <div class="card">
-            <h3>Email</h3>
-            <p class="muted"><a href="mailto:info@nismstudy.in">info@nismstudy.in</a></p>
-          </div>
-          <div class="card">
-            <h3>Phone</h3>
-            <p class="muted">Please update your support phone in site content or contact us by email.</p>
-          </div>
+  function courseCard(course) {
+    const title = NISM_APP.escapeHtml(course.exam_name || course.title || 'NISM Exam');
+    const desc = NISM_APP.escapeHtml(course.description || 'Complete question bank with unlimited mock tests.');
+    const price = NISM_APP.money(course.price);
+    const days = Number(course.mock_duration_days || 15);
+    return `
+      <article class="card card-hover course-card">
+        <span class="tag">Live course</span>
+        <h3>${title}</h3>
+        <p class="muted">${desc}</p>
+        <p class="price">${price} <span class="small">· ${days} days access</span></p>
+        <div class="actions">
+          <a class="btn btn-primary" href="courses.html?slug=${encodeURIComponent(course.slug || '')}">View course</a>
         </div>
-        <div style="margin-top:16px;">
-          <a class="btn btn-primary" href="${escapeHtml(data.cta_href || 'contact-us.html')}">${escapeHtml(data.cta_text || 'Contact Support')}</a>
-        </div>
-      </div>
-    `;
+      </article>`;
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    loadPopularCourses();
-    loadHomeSupport();
-  });
+  try {
+    // The home page only advertises exams that can actually be bought today.
+    const all = await NISM_APP.fetchPublishedCourses();
+    const courses = all.filter(NISM_APP.canPurchase);
+    if (!courses.length) {
+      coursesTarget.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No courses are on sale right now. <a href="free-materials.html">Find a free workbook</a> or <a href="mock-tests.html">open your purchased tests</a>.</div>';
+    } else {
+      coursesTarget.innerHTML = courses.slice(0, 6).map(courseCard).join('');
+    }
+  } catch (error) {
+    console.error(error);
+    coursesTarget.innerHTML = `<div class="notice warn" style="grid-column:1/-1;">${NISM_APP.friendlyError(error, 'Unable to load courses right now. Please try again shortly.')}</div>`;
+  }
+
+})();
 </script>
-
-
 </body>
 </html>

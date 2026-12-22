@@ -1,0 +1,12 @@
+# Cloudflare Pages serves extensionless HTML routes automatically.
+/materials                      /free-materials 301
+/free-material                  /free-materials 301
+/free-material.html             /free-materials 301
+/register                       /login 301
+/register.html                  /login 301
+/exams-list/nism-exams-2.aspx   /courses 301
+/materials/*                    /free-materials 301
+/checkout                       /mock-tests 302
+/checkout.html                  /mock-tests 302
+/quiz-interface.html            /mock-tests 302
+/quiz-result.html               /mock-tests 302

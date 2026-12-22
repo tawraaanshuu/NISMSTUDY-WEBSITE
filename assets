@@ -1,4 +1,0 @@
-mkdir -p assets
-cp app.css assets/app.css
-cp app.js assets/app.js
-cp config.js assets/config.js

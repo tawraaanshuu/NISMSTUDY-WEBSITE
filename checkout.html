@@ -3,108 +3,220 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — NISMSTUDY</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23059669'/%3E%3Ctext x='32' y='43' font-family='Arial' font-size='28' font-weight='bold' fill='white' text-anchor='middle'%3ENS%3C/text%3E%3C/svg%3E">
   <meta name="theme-color" content="#059669">
-  <title>NISMSTUDY - Checkout</title>
-  <link rel="stylesheet" href="app.css?v=emerald-20261219">
+  <link rel="stylesheet" href="styles.css?v=6e30126cb754">
 </head>
 <body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
 <header class="header">
   <div class="container nav">
-    <a class="brand" href="dashboard.html">
+    <a class="brand" href="index.html">
       <span class="brand-badge">NS</span>
-      <span>Checkout</span>
+      <span>NISMSTUDY</span>
     </a>
+    <input type="checkbox" id="navToggle" class="nav-toggle-box">
+    <label for="navToggle" class="nav-toggle" aria-label="Toggle navigation">☰</label>
+    <nav class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+    </nav>
     <div class="nav-actions">
       <a class="btn btn-secondary" href="dashboard.html">Back to Dashboard</a>
     </div>
   </div>
 </header>
-<main class="auth-shell">
+
+<main id="main" class="auth-shell">
   <div class="container">
     <section class="card">
       <span class="kicker">Secure exam access</span>
-      <h1 style="font-size:clamp(2rem,3vw,3rem);">Confirm your purchase</h1>
-      <div id="checkoutCard">Loading exam details...</div>
-      <div id="checkoutStatus" class="notice" style="margin-top:18px;">Payment is handled by your configured payment link. This page does not replace your payment gateway.</div>
+      <h1 style="font-size:clamp(1.8rem,2.8vw,2.5rem);margin:14px 0 16px;">Exam access</h1>
+      <div id="checkoutCard">Loading exam details…</div>
+      <div id="checkoutStatus" class="notice hidden" role="status" style="margin-top:18px;"></div>
     </section>
   </div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<footer class="footer">
+  <div class="container">
+    <p class="small center">© 2026 NISMSTUDY. All rights reserved. · <a href="refund-policy.html">Refund Policy</a> · <a href="contact-us.html">Contact</a></p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+<script src="config.js?v=29d6942176a4"></script>
+<script src="app.js?v=78af81c830d8"></script>
 <script>
-window.NISM_APP_CONFIG = window.NISM_APP_CONFIG || {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
-  accessDays: 15,
-  defaultPriceLabel: 'Rs 329',
-  adminEmails: ['info@nismstudy.in'],
-  tables: {
-    profiles: 'profiles',
-    courses: 'courses',
-    quizzes: 'quizzes',
-    examAccess: 'exam_access',
-    paymentRecords: 'payment_records',
-    mockAttempts: 'mock_attempts',
-    homeSupport: 'home_support_content'
-  }
-};
-</script>
-<script src="/config.js"></script>
-<script src="/app.js"></script>
-<script>
-(async function() {
-  const auth = await NISM_APP.requireAuth('login.html');
-  if (!auth) return;
-  const courseId = NISM_APP.qs('course');
+(async function () {
   const target = document.getElementById('checkoutCard');
   const status = document.getElementById('checkoutStatus');
-  if (!courseId) {
-    target.innerHTML = '<div class="notice">No exam selected. Go back to the dashboard.</div>';
+
+  if (!NISM_APP.cfg().functionsUrl) {
+    target.innerHTML = '<p>Payments are disabled. All practice sets are free.</p><a class="btn btn-primary" href="mock-tests.html">Start free practice</a>';
     return;
   }
   try {
-    const course = await NISM_APP.fetchCourse(courseId);
-    if (!course) {
-      target.innerHTML = '<div class="notice">Exam not found.</div>';
+    const auth = await NISM_APP.requireAuth('login.html');
+    if (!auth) return;
+
+    const courseId = NISM_APP.qs('course');
+    if (!courseId) {
+      target.innerHTML = '<div class="notice">No exam selected. <a href="dashboard.html">Go back to the dashboard</a>.</div>';
       return;
     }
-    const successUrl = `${window.location.origin}${window.location.pathname.replace('checkout.html', 'payment-success.html')}?course=${course.id}&payment_status=success`;
+
+    const course = await NISM_APP.fetchCourse(courseId);
+    if (!course) {
+      target.innerHTML = '<div class="notice">Exam not found. <a href="dashboard.html">Go back to the dashboard</a>.</div>';
+      return;
+    }
+
+    const accessRecords = await NISM_APP.fetchAccessRecords(auth.user.id);
+    const activeAccess = NISM_APP.findActiveAccess(accessRecords, course.id);
+    if (activeAccess) {
+      target.innerHTML = `
+        <div class="notice ok">
+          You already have active access to <strong>${NISM_APP.escapeHtml(course.exam_name || course.title)}</strong>
+          until <strong>${NISM_APP.fmtShortDate(activeAccess.access_until)}</strong>.
+        </div>
+        <div class="action-row" style="margin-top:18px;">
+          <a class="btn btn-primary btn-lg" href="mock-tests.html?course=${encodeURIComponent(course.id)}">Start Practising</a>
+          <a class="btn btn-secondary" href="dashboard.html">Back to Dashboard</a>
+        </div>`;
+      status.classList.add('hidden');
+      return;
+    }
+
     target.innerHTML = `
       <div class="grid-2">
         <div class="card card-compact">
           <h3>${NISM_APP.escapeHtml(course.exam_name || course.title || 'Exam')}</h3>
           <p class="muted">${NISM_APP.escapeHtml(course.description || 'Unlimited mock tests after successful payment.')}</p>
-          <p class="price">${NISM_APP.money(course.price || '329')}</p>
-          <p class="small">Access duration: ${course.mock_duration_days || 15} days</p>
+          <p class="price" style="font-size:1.5rem;font-weight:800;">${NISM_APP.money(course.price)}</p>
+          <p class="small">Access duration: ${course.mock_duration_days || 15} days · Unlimited attempts</p>
         </div>
         <div class="card card-compact">
           <h3>How payment works</h3>
-          <ol class="small">
-            <li>Click Proceed to Payment.</li>
-            <li>Complete payment on your configured payment link.</li>
-            <li>Set your gateway success/return URL to the link shown below.</li>
-            <li>After success, this bundle grants exam access for the next 15 days.</li>
+          <ol class="inline-list">
+            <li>Click <strong>Pay securely</strong>.</li>
+            <li>Razorpay opens on this page — card, UPI, netbanking or wallet.</li>
+            <li>We confirm the payment with Razorpay directly.</li>
+            <li>Your access activates as soon as it clears.</li>
           </ol>
-          <div class="notice">Success return URL:<br><code>${NISM_APP.escapeHtml(successUrl)}&payment_ref={gateway_payment_id}</code></div>
         </div>
       </div>
-      <div class="action-row" style="margin-top:18px;">
-        <a class="btn btn-primary" id="paymentBtn" href="#">Proceed to Payment</a>
+      <div class="action-row" style="margin-top:20px;">
+        <button class="btn btn-primary btn-lg" id="paymentBtn" type="button">Pay securely</button>
         <a class="btn btn-secondary" href="dashboard.html">Cancel</a>
       </div>`;
 
     const paymentBtn = document.getElementById('paymentBtn');
-    if (course.payment_url) {
-      paymentBtn.href = course.payment_url;
-      status.innerHTML = 'Payment link loaded from the course record. After payment, redirect back to <code>payment-success.html</code> with the course and payment reference.';
-    } else {
-      paymentBtn.classList.add('btn-danger');
-      paymentBtn.removeAttribute('href');
-      paymentBtn.textContent = 'Payment Link Not Set';
-      status.innerHTML = 'Set <code>payment_url</code> for this exam from the admin portal before students purchase it.';
+    const fnBase = NISM_APP.cfg().functionsUrl;
+
+    if (!NISM_APP.canPurchase(course)) {
+      paymentBtn.disabled = true;
+      paymentBtn.textContent = !fnBase ? 'Payment temporarily unavailable' : 'Not on sale yet';
+      status.className = 'notice warn';
+      status.innerHTML = !fnBase
+        ? 'Online payment is temporarily unavailable. Please check back later or <a href="contact-us.html">contact support</a>.'
+        : 'This exam is not on sale yet — its question bank is still being prepared.';
+      return;
     }
+
+    status.className = 'notice';
+    status.innerHTML = 'Payments are handled by Razorpay. We never see or store your card details.';
+
+    // Contact the gateway only after an eligible buyer requests payment.
+    function loadCheckout() {
+      if (window.Razorpay) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        const timer = setTimeout(fail, 12000);
+        function fail() {
+          clearTimeout(timer);
+          script.remove();
+          reject(new Error('The payment window could not load. Please try again.'));
+        }
+        script.onload = () => {
+          if (!window.Razorpay) return fail();
+          clearTimeout(timer);
+          resolve();
+        };
+        script.onerror = fail;
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        document.head.appendChild(script);
+      });
+    }
+
+    paymentBtn.addEventListener('click', async () => {
+      paymentBtn.disabled = true;
+      paymentBtn.textContent = 'Opening payment…';
+      try {
+        await loadCheckout();
+        // The server decides the amount. Nothing about price is sent from here,
+        // so a tampered client cannot buy a Rs 329 exam for Rs 1.
+        const response = await fetch(`${fnBase}/razorpay-create-order`, {
+          method: 'POST',
+          signal: AbortSignal.timeout(20000),
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${auth.session.access_token}`
+          },
+          body: JSON.stringify({ course_id: course.id })
+        });
+        const order = await response.json();
+        if (!response.ok) throw new Error(order.error || 'Could not start the payment.');
+
+        const rzp = new window.Razorpay({
+          key: order.key_id,
+          order_id: order.order_id,
+          amount: order.amount,
+          currency: order.currency,
+          name: 'NISMSTUDY',
+          description: order.course_title,
+          prefill: {
+            name: order.user_name || '',
+            email: order.user_email || '',
+            contact: order.user_phone || ''
+          },
+          theme: { color: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#059669' },
+          handler: () => {
+            // Access is granted by the Razorpay webhook, not by this callback —
+            // anything the browser reports here is unverified. The next page
+            // polls the database until the webhook has actually landed.
+            window.location.href =
+              `payment-success.html?course=${encodeURIComponent(course.id)}` +
+              `&order=${encodeURIComponent(order.order_id)}`;
+          },
+          modal: {
+            ondismiss: () => {
+              paymentBtn.disabled = false;
+              paymentBtn.textContent = 'Pay securely';
+              NISM_APP.setStatus(status, 'Payment window closed. If you were charged, check your dashboard before trying again.', 'warn');
+            }
+          }
+        });
+        rzp.on('payment.failed', (e) => {
+          NISM_APP.setStatus(status,
+            `Payment failed: ${NISM_APP.escapeHtml(e?.error?.description || 'please try again')}.`, 'error');
+          paymentBtn.disabled = false;
+          paymentBtn.textContent = 'Pay securely';
+        });
+        rzp.open();
+      } catch (error) {
+        console.error(error);
+        NISM_APP.setStatus(status, NISM_APP.escapeHtml(error.message || 'Could not start the payment.'), 'error');
+        paymentBtn.disabled = false;
+        paymentBtn.textContent = 'Pay securely';
+      }
+    });
   } catch (error) {
     console.error(error);
-    target.innerHTML = '<div class="notice">Unable to load checkout details.</div>';
+    target.innerHTML = `<div class="notice warn">${NISM_APP.friendlyError(error, 'Unable to load checkout details right now. Please refresh to try again.')}</div>`;
   }
 })();
 </script>

@@ -3,11 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal — NISMSTUDY</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23059669'/%3E%3Ctext x='32' y='43' font-family='Arial' font-size='28' font-weight='bold' fill='white' text-anchor='middle'%3ENS%3C/text%3E%3C/svg%3E">
   <meta name="theme-color" content="#059669">
-  <title>NISMSTUDY - Admin Portal</title>
-  <link rel="stylesheet" href="app.css?v=emerald-20261219">
+  <link rel="stylesheet" href="styles.css?v=6e30126cb754">
 </head>
 <body>
+<div id="accessGate" class="container-narrow auth-shell" role="status">
+  <p>Checking your account… If this takes too long, <a href="login.html">return to login</a>.</p>
+  <noscript>Enable JavaScript to sign in.</noscript>
+</div>
+<div id="protectedPage" hidden>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
 <header class="header">
   <div class="container nav">
     <a class="brand" href="admin.html">
@@ -20,12 +30,13 @@
     </div>
   </div>
 </header>
-<main>
+
+<main id="main">
   <section class="page-hero">
     <div class="container">
       <span class="kicker">Admin only</span>
-      <h1>Manage courses and quiz questions</h1>
-      <p class="lead">Admins can publish exams, change payment links, and update quiz questions from one page.</p>
+      <h1>Operations &amp; Content Manager</h1>
+      <p class="lead">Manage courses, mock papers, questions, manual student access, payments and support messages.</p>
       <div id="adminSummary"></div>
     </div>
   </section>
@@ -34,22 +45,34 @@
     <div class="container grid-sidebar">
       <aside class="sidebar-menu">
         <a class="btn btn-secondary" href="#coursesSection">Courses</a>
-        <a class="btn btn-secondary" href="#quizzesSection">Quiz Questions</a>
+        <a class="btn btn-secondary" href="#papersSection">Mock Papers</a>
+        <a class="btn btn-secondary" href="#questionsSection">Questions</a>
+        <a class="btn btn-secondary" href="#opsSection">Access &amp; Payments</a>
+        <a class="btn btn-secondary" href="#monitorSection">Exam Activity</a>
+        <a class="btn btn-secondary" href="#messagesSection">Contact Inbox</a>
       </aside>
+
       <div class="stack">
+        <!-- 1. Courses -->
         <section id="coursesSection" class="card">
           <h2>Course Manager</h2>
-          <p class="muted">Add or edit exam name, price, payment link, access duration and publish status.</p>
+          <p class="muted">Create or update NISM courses, pricing, access duration, publish state and live status.</p>
           <form id="courseForm" class="form-grid">
             <input type="hidden" id="course_id">
             <label class="label">Title<input class="input" id="course_title" required></label>
-            <label class="label">Exam Name<input class="input" id="course_exam_name" required></label>
-            <label class="label">Price<input class="input" id="course_price" placeholder="329"></label>
+            <label class="label">Slug<input class="input" id="course_slug" placeholder="nism-series-viii-equity-derivatives"></label>
+            <label class="label">Price (INR)<input class="input" id="course_price_inr" type="number" min="1" value="329" required></label>
+            <label class="label">Access Days<input class="input" id="course_access_days" type="number" min="1" value="15" required></label>
             <label class="label">Display Order<input class="input" id="course_display_order" type="number" value="0"></label>
-            <label class="label">Payment URL<input class="input" id="course_payment_url" placeholder="https://your-payment-link"></label>
-            <label class="label">Access Days<input class="input" id="course_mock_duration_days" type="number" value="15"></label>
-            <label class="label" style="grid-column:1/-1;">Description<textarea id="course_description"></textarea></label>
-            <label class="label"><span>Published</span><select id="course_is_published"><option value="true">Yes</option><option value="false">No</option></select></label>
+            <label class="label">Published
+              <select id="course_is_published"><option value="true">Yes</option><option value="false">No</option></select>
+            </label>
+            <label class="label">Live (Sellable)
+              <select id="course_is_live"><option value="false">No (Coming soon)</option><option value="true">Yes (Live)</option></select>
+            </label>
+            <label class="label" style="grid-column:1/-1;">Short Description
+              <textarea id="course_description" rows="2"></textarea>
+            </label>
             <div class="action-row" style="align-self:end;">
               <button class="btn btn-primary" type="submit">Save Course</button>
               <button class="btn btn-ghost" type="button" id="courseResetBtn">Reset</button>
@@ -58,37 +81,133 @@
           <div id="courseStatus" class="notice" style="margin-top:16px;">Ready.</div>
           <div class="table-wrap" style="margin-top:18px;">
             <table>
-              <thead><tr><th>Exam</th><th>Price</th><th>Published</th><th>Access</th><th class="right">Actions</th></tr></thead>
+              <thead><tr><th>Course</th><th>Price</th><th>Access</th><th>Published</th><th>Live</th><th class="right">Actions</th></tr></thead>
               <tbody id="courseTableBody"></tbody>
             </table>
           </div>
         </section>
 
-        <section id="quizzesSection" class="card">
-          <h2>Quiz Manager</h2>
-          <p class="muted">Create or edit questions for each exam.</p>
-          <form id="quizForm" class="form-grid">
-            <input type="hidden" id="quiz_id">
-            <label class="label">Course<select id="quiz_course_id" required></select></label>
-            <label class="label">Display Order<input class="input" id="quiz_display_order" type="number" value="0"></label>
-            <label class="label" style="grid-column:1/-1;">Question<textarea id="quiz_question_text" required></textarea></label>
-            <label class="label">Option A<input class="input" id="quiz_option_a" required></label>
-            <label class="label">Option B<input class="input" id="quiz_option_b" required></label>
-            <label class="label">Option C<input class="input" id="quiz_option_c" required></label>
-            <label class="label">Option D<input class="input" id="quiz_option_d" required></label>
-            <label class="label">Correct Option<select id="quiz_correct_option"><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
-            <label class="label">Active<select id="quiz_is_active"><option value="true">Yes</option><option value="false">No</option></select></label>
-            <label class="label" style="grid-column:1/-1;">Explanation<textarea id="quiz_explanation"></textarea></label>
+        <!-- 2. Mock Papers -->
+        <section id="papersSection" class="card">
+          <h2>Mock Paper Manager</h2>
+          <p class="muted">Configure the mock papers (<code>quizzes</code>) belonging to each course.</p>
+          <form id="paperForm" class="form-grid">
+            <input type="hidden" id="paper_id">
+            <label class="label">Course<select id="paper_course_id" required></select></label>
+            <label class="label">Paper Title<input class="input" id="paper_title" placeholder="Mock Test 1" required></label>
+            <label class="label">Type
+              <select id="paper_exam_type"><option value="mock">Mock</option><option value="full">Full length</option></select>
+            </label>
+            <label class="label">Order<input class="input" id="paper_exam_order" type="number" min="1" value="1" required></label>
+            <label class="label">Total Questions<input class="input" id="paper_total_questions" type="number" min="1" value="50" required></label>
+            <label class="label">Duration (min)<input class="input" id="paper_duration_minutes" type="number" min="1" value="60" required></label>
+            <label class="label">Marks / Q<input class="input" id="paper_marks_per_question" type="number" step="0.25" min="0.25" value="1"></label>
+            <label class="label">Negative / Wrong<input class="input" id="paper_negative_marks" type="number" step="0.25" min="0" value="0.25"></label>
+            <label class="label">Active
+              <select id="paper_is_active"><option value="true">Yes</option><option value="false">No</option></select>
+            </label>
             <div class="action-row" style="align-self:end;">
-              <button class="btn btn-primary" type="submit">Save Question</button>
-              <button class="btn btn-ghost" type="button" id="quizResetBtn">Reset</button>
+              <button class="btn btn-primary" type="submit">Save Paper</button>
+              <button class="btn btn-ghost" type="button" id="paperResetBtn">Reset</button>
             </div>
           </form>
-          <div id="quizStatus" class="notice" style="margin-top:16px;">Ready.</div>
+          <div id="paperStatus" class="notice" style="margin-top:16px;">Ready.</div>
+          <div class="form-grid" style="margin-top:16px;">
+            <label class="label">Filter papers by course<select id="paperFilterCourse"></select></label>
+          </div>
+          <div class="table-wrap" style="margin-top:12px;">
+            <table>
+              <thead><tr><th>Course</th><th>Paper</th><th>Type</th><th>Q / Min</th><th>Marks</th><th>Active</th><th class="right">Actions</th></tr></thead>
+              <tbody id="paperTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. Questions -->
+        <section id="questionsSection" class="card">
+          <h2>Question Editor</h2>
+          <p class="muted">Inspect, add or edit questions inside a mock paper. Bulk imports use <code>tools/mcq-agent</code> SQL outputs.</p>
+          <div class="form-grid" style="margin-bottom:14px;">
+            <label class="label">Select Course<select id="qFilterCourse"></select></label>
+            <label class="label">Select Paper<select id="qFilterPaper"></select></label>
+          </div>
+          <form id="questionForm" class="form-grid">
+            <input type="hidden" id="q_id">
+            <label class="label">Question No.<input class="input" id="q_no" type="number" min="1" value="1" required></label>
+            <label class="label">Correct Option
+              <select id="q_correct"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+            </label>
+            <label class="label" style="grid-column:1/-1;">Question Text<textarea id="q_text" rows="2" required></textarea></label>
+            <label class="label">Option A<input class="input" id="q_a" required></label>
+            <label class="label">Option B<input class="input" id="q_b" required></label>
+            <label class="label">Option C<input class="input" id="q_c" required></label>
+            <label class="label">Option D<input class="input" id="q_d" required></label>
+            <label class="label" style="grid-column:1/-1;">Explanation<textarea id="q_expl" rows="2"></textarea></label>
+            <div class="action-row" style="align-self:end;">
+              <button class="btn btn-primary" type="submit">Save Question</button>
+              <button class="btn btn-ghost" type="button" id="qResetBtn">Reset</button>
+            </div>
+          </form>
+          <div id="questionStatus" class="notice" style="margin-top:16px;">Select a paper to load its questions.</div>
           <div class="table-wrap" style="margin-top:18px;">
             <table>
-              <thead><tr><th>Course</th><th>Question</th><th>Correct</th><th>Status</th><th class="right">Actions</th></tr></thead>
-              <tbody id="quizTableBody"></tbody>
+              <thead><tr><th>#</th><th>Question</th><th>Ans</th><th class="right">Actions</th></tr></thead>
+              <tbody id="questionTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Access & Payments -->
+        <section id="opsSection" class="card">
+          <h2>Student Access &amp; Payments</h2>
+          <p class="muted">Grant or extend exam access for support cases, and review recent Razorpay orders.</p>
+          <form id="grantForm" class="form-grid">
+            <label class="label">Student Email<input class="input" id="grant_email" type="email" placeholder="student@example.com" required></label>
+            <label class="label">Course<select id="grant_course_id" required></select></label>
+            <label class="label">Days<input class="input" id="grant_days" type="number" min="1" value="15" required></label>
+            <div class="action-row" style="align-self:end;">
+              <button class="btn btn-primary" type="submit">Grant / Extend Access</button>
+            </div>
+          </form>
+          <div id="grantStatus" class="notice" style="margin-top:14px;">Ready.</div>
+
+          <h3 style="margin-top:24px;">Recent Payments</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Student</th><th>Course</th><th>Amount</th><th>Status</th><th>Order ID</th><th>Date</th></tr></thead>
+              <tbody id="paymentsTableBody"></tbody>
+            </table>
+          </div>
+
+          <h3 style="margin-top:24px;">Recent Enrollments</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Student</th><th>Course</th><th>Valid Until</th><th>Status</th></tr></thead>
+              <tbody id="enrollmentsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="monitorSection" class="card">
+          <h2>Exam activity</h2>
+          <p>Latest 100 event summaries by attempt. Connection issues and system dialogs can trigger warnings. Review the context before drawing conclusions.</p>
+          <button class="btn btn-secondary" id="refreshEvents" type="button">Refresh activity</button>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Student ID</th><th>Paper and attempt</th><th>Event</th><th>Count</th><th>Last seen</th></tr></thead>
+              <tbody id="eventsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. Contact Inbox -->
+        <section id="messagesSection" class="card">
+          <h2>Contact Inquiries</h2>
+          <p class="muted">Messages submitted via the Contact Us page.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>From</th><th>Message</th><th>Status</th><th>Date</th><th class="right">Action</th></tr></thead>
+              <tbody id="messagesTableBody"></tbody>
             </table>
           </div>
         </section>
@@ -96,238 +215,412 @@
     </div>
   </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+<script src="config.js?v=29d6942176a4"></script>
+<script src="app.js?v=78af81c830d8"></script>
 <script>
-window.NISM_APP_CONFIG = window.NISM_APP_CONFIG || {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
-  accessDays: 15,
-  defaultPriceLabel: 'Rs 329',
-  adminEmails: ['info@nismstudy.in'],
-  tables: {
-    profiles: 'profiles',
-    courses: 'courses',
-    quizzes: 'quizzes',
-    examAccess: 'exam_access',
-    paymentRecords: 'payment_records',
-    mockAttempts: 'mock_attempts',
-    homeSupport: 'home_support_content'
-  }
-};
-</script>
-<script src="/config.js"></script>
-<script src="/app.js"></script>
-<script>
-(async function() {
-  const auth = await NISM_APP.requireAuth('login.html');
+(async function () {
+  const el = (id) => document.getElementById(id);
+  const esc = (v) => NISM_APP.escapeHtml(v);
+
+  const auth = await NISM_APP.requireAuth('login.html?next=admin.html');
   if (!auth) return;
-  document.getElementById('logoutBtn').addEventListener('click', () => NISM_APP.signOutUser());
-  await NISM_APP.upsertProfileFromUser(auth.user);
-  const profile = await NISM_APP.getProfile(auth.user.id);
-  if (!NISM_APP.isAdmin(auth.user, profile)) {
-    document.body.innerHTML = '<main class="auth-shell"><div class="container"><div class="card center"><h1>Admin access only</h1><p class="muted">This page is restricted to admins.</p><a class="btn btn-primary" href="dashboard.html">Go to Dashboard</a></div></div></main>';
+  el('logoutBtn').addEventListener('click', () => NISM_APP.signOutUser());
+
+  // The server derives the role from auth.uid(). RLS also checks every write.
+  const { data: allowed, error: roleError } = await auth.client.rpc('is_admin');
+  if (roleError) throw roleError;
+  if (allowed !== true) {
+    document.body.innerHTML = '<main class="auth-shell"><div class="container"><div class="card center"><h1>Admin access only</h1><p class="muted">This page is restricted to administrators.</p><a class="btn btn-primary" href="dashboard.html">Go to Dashboard</a></div></div></main>';
     return;
   }
-  NISM_APP.renderAuthSummary(document.getElementById('adminSummary'), auth.user, profile);
+  const profile = await NISM_APP.getProfile(auth.user.id);
+  el('accessGate').hidden = true;
+  el('protectedPage').hidden = false;
+  NISM_APP.renderAuthSummary(el('adminSummary'), auth.user, profile);
 
-  const courseForm = document.getElementById('courseForm');
-  const courseStatus = document.getElementById('courseStatus');
-  const courseTableBody = document.getElementById('courseTableBody');
-  const courseResetBtn = document.getElementById('courseResetBtn');
-  const quizForm = document.getElementById('quizForm');
-  const quizStatus = document.getElementById('quizStatus');
-  const quizTableBody = document.getElementById('quizTableBody');
-  const quizCourseSelect = document.getElementById('quiz_course_id');
-  const quizResetBtn = document.getElementById('quizResetBtn');
+  let courses = [];
+  let papers = [];
+  let questions = [];
 
-  async function loadAll() {
-    const [courses, quizzes] = await Promise.all([
+  async function refreshCoursesAndPapers() {
+    [courses, papers] = await Promise.all([
       NISM_APP.fetchAllCourses(),
-      NISM_APP.fetchAllQuizzes()
+      NISM_APP.fetchAllPapers()
     ]);
-    renderCourses(courses);
-    renderCourseOptions(courses);
-    renderQuizzes(quizzes, courses);
+    populateCourseSelects();
+    renderCourses();
+    renderPapers();
+    populateQuestionPaperSelect();
   }
 
-  function renderCourseOptions(courses) {
-    quizCourseSelect.innerHTML = courses.map(course => `<option value="${course.id}">${NISM_APP.escapeHtml(course.exam_name || course.title)}</option>`).join('');
+  function populateCourseSelects() {
+    const opts = courses.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join('');
+    el('paper_course_id').innerHTML = opts;
+    el('grant_course_id').innerHTML = opts;
+    el('paperFilterCourse').innerHTML = `<option value="">All courses</option>${opts}`;
+    el('qFilterCourse').innerHTML = opts;
   }
 
-  function renderCourses(courses) {
-    courseTableBody.innerHTML = courses.length ? courses.map(course => `
+  function renderCourses() {
+    el('courseTableBody').innerHTML = courses.length ? courses.map(c => `
       <tr>
-        <td><strong>${NISM_APP.escapeHtml(course.exam_name || course.title || '')}</strong><br><span class="tiny">${NISM_APP.escapeHtml(course.title || '')}</span></td>
-        <td>${NISM_APP.money(course.price || '329')}</td>
-        <td>${course.is_published ? 'Yes' : 'No'}</td>
-        <td>${course.mock_duration_days || 15} days</td>
+        <td><strong>${esc(c.title)}</strong><br><span class="tiny">${esc(c.slug)}</span></td>
+        <td>Rs ${Number(c.price_inr ?? c.price ?? 329)}</td>
+        <td>${Number(c.access_days ?? c.mock_duration_days ?? 15)}d</td>
+        <td>${c.is_published ? 'Yes' : 'No'}</td>
+        <td>${c.is_live ? '<span class="status-pill ok">Live</span>' : '<span class="pill warn">Draft</span>'}</td>
         <td class="right">
           <div class="action-row" style="justify-content:flex-end;">
-            <button class="btn btn-secondary" type="button" data-action="edit-course" data-id="${course.id}">Edit</button>
-            <button class="btn btn-danger" type="button" data-action="delete-course" data-id="${course.id}">Delete</button>
+            <button class="btn btn-secondary" type="button" data-edit-course="${c.id}">Edit</button>
+            <button class="btn btn-danger" type="button" data-del-course="${c.id}">Delete</button>
           </div>
         </td>
-      </tr>`).join('') : '<tr><td colspan="5">No courses yet.</td></tr>';
+      </tr>`).join('') : '<tr><td colspan="6">No courses yet.</td></tr>';
   }
 
-  function renderQuizzes(quizzes, courses) {
-    const byId = Object.fromEntries(courses.map(course => [course.id, course]));
-    quizTableBody.innerHTML = quizzes.length ? quizzes.map(quiz => `
+  function renderPapers() {
+    const courseById = Object.fromEntries(courses.map(c => [c.id, c]));
+    const filter = el('paperFilterCourse').value;
+    const rows = filter ? papers.filter(p => p.course_id === filter) : papers;
+    el('paperTableBody').innerHTML = rows.length ? rows.map(p => `
       <tr>
-        <td>${NISM_APP.escapeHtml(byId[quiz.course_id]?.exam_name || byId[quiz.course_id]?.title || 'Unknown')}</td>
-        <td>${NISM_APP.escapeHtml((quiz.question_text || '').slice(0, 120))}</td>
-        <td>${NISM_APP.escapeHtml(quiz.correct_option || '')}</td>
-        <td>${quiz.is_active ? 'Active' : 'Inactive'}</td>
+        <td>${esc(courseById[p.course_id]?.title || '—')}</td>
+        <td><strong>${esc(p.title)}</strong> <span class="tiny">#${p.exam_order}</span></td>
+        <td>${esc(p.exam_type)}</td>
+        <td>${p.total_questions} Q · ${p.duration_minutes}m</td>
+        <td>+${p.marks_per_question} / -${p.negative_marks_per_wrong}</td>
+        <td>${p.is_active ? 'Yes' : 'No'}</td>
         <td class="right">
           <div class="action-row" style="justify-content:flex-end;">
-            <button class="btn btn-secondary" type="button" data-action="edit-quiz" data-id="${quiz.id}">Edit</button>
-            <button class="btn btn-danger" type="button" data-action="delete-quiz" data-id="${quiz.id}">Delete</button>
+            <button class="btn btn-secondary" type="button" data-edit-paper="${p.id}">Edit</button>
+            <button class="btn btn-danger" type="button" data-del-paper="${p.id}">Delete</button>
           </div>
         </td>
-      </tr>`).join('') : '<tr><td colspan="5">No questions yet.</td></tr>';
-
-    courseTableBody.querySelectorAll('[data-action="edit-course"]').forEach(btn => {
-      btn.addEventListener('click', () => editCourse(courses.find(item => item.id === btn.dataset.id)));
-    });
-    courseTableBody.querySelectorAll('[data-action="delete-course"]').forEach(btn => {
-      btn.addEventListener('click', () => removeCourse(btn.dataset.id));
-    });
-    quizTableBody.querySelectorAll('[data-action="edit-quiz"]').forEach(btn => {
-      btn.addEventListener('click', () => editQuiz(quizzes.find(item => item.id === btn.dataset.id)));
-    });
-    quizTableBody.querySelectorAll('[data-action="delete-quiz"]').forEach(btn => {
-      btn.addEventListener('click', () => removeQuiz(btn.dataset.id));
-    });
+      </tr>`).join('') : '<tr><td colspan="7">No papers yet.</td></tr>';
   }
 
-  function editCourse(course) {
-    document.getElementById('course_id').value = course.id || '';
-    document.getElementById('course_title').value = course.title || '';
-    document.getElementById('course_exam_name').value = course.exam_name || '';
-    document.getElementById('course_price').value = course.price || '';
-    document.getElementById('course_display_order').value = course.display_order || 0;
-    document.getElementById('course_payment_url').value = course.payment_url || '';
-    document.getElementById('course_mock_duration_days').value = course.mock_duration_days || 15;
-    document.getElementById('course_description').value = course.description || '';
-    document.getElementById('course_is_published').value = String(Boolean(course.is_published));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  function populateQuestionPaperSelect() {
+    const cid = el('qFilterCourse').value;
+    const list = papers.filter(p => p.course_id === cid);
+    el('qFilterPaper').innerHTML = list.length
+      ? list.map(p => `<option value="${p.id}">${esc(p.title)} (${p.total_questions} Q)</option>`).join('')
+      : '<option value="">No papers in this course</option>';
+    loadQuestions();
   }
 
-  async function removeCourse(id) {
-    if (!confirm('Delete this course?')) return;
+  async function loadQuestions() {
+    const paperId = el('qFilterPaper').value;
+    if (!paperId) {
+      questions = [];
+      el('questionTableBody').innerHTML = '<tr><td colspan="4">No paper selected.</td></tr>';
+      return;
+    }
+    NISM_APP.setStatus(el('questionStatus'), 'Loading questions…');
+    questions = await NISM_APP.fetchPaperQuestionsAdmin(paperId);
+    NISM_APP.setStatus(el('questionStatus'), `${questions.length} question(s) loaded.`, 'ok');
+    el('q_no').value = String(questions.length + 1);
+    el('questionTableBody').innerHTML = questions.length ? questions.map(q => `
+      <tr>
+        <td>${q.question_no}</td>
+        <td>${esc((q.question_text || '').slice(0, 140))}</td>
+        <td><strong>${esc(q.correct_option)}</strong></td>
+        <td class="right">
+          <div class="action-row" style="justify-content:flex-end;">
+            <button class="btn btn-secondary" type="button" data-edit-q="${q.id}">Edit</button>
+            <button class="btn btn-danger" type="button" data-del-q="${q.id}">Delete</button>
+          </div>
+        </td>
+      </tr>`).join('') : '<tr><td colspan="4">No questions in this paper yet.</td></tr>';
+  }
+
+  async function loadEvents() {
+    const body = el('eventsBody');
     try {
-      await NISM_APP.deleteCourse(id);
-      courseStatus.innerHTML = 'Course deleted.';
-      await loadAll();
+      const client = await NISM_APP.createClient();
+      const {data, error} = await client.from('exam_events')
+        .select('attempt_id, kind, occurrences, last_seen_at, exam_attempts(user_id, quizzes(title, courses(title)))')
+        .order('last_seen_at', {ascending:false}).limit(100);
+      if (error) throw error;
+      body.innerHTML = data.length ? data.map(row => {
+        const quiz = row.exam_attempts?.quizzes;
+        return `<tr>
+          <td class="tiny">${esc(row.exam_attempts?.user_id)}</td>
+          <td>${esc(quiz?.courses?.title)} · ${esc(quiz?.title)}<br><span class="tiny">${esc(row.attempt_id)}</span></td>
+          <td>${esc(row.kind.replaceAll('_',' '))}</td>
+          <td>${esc(row.occurrences)}</td>
+          <td>${esc(NISM_APP.fmtDate(row.last_seen_at))}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="5">No activity yet.</td></tr>';
+    } catch {
+      body.innerHTML = '<tr><td colspan="5">Could not load exam activity. Check the database connection and permissions.</td></tr>';
+    }
+  }
+  el('refreshEvents').addEventListener('click', loadEvents);
+  loadEvents();
+
+  async function loadOps() {
+    try {
+      const ops = await NISM_APP.fetchAdminOperations();
+      el('paymentsTableBody').innerHTML = ops.payments.length ? ops.payments.map(p => `
+        <tr>
+          <td>${esc(p.profile?.email || p.user_id)}</td>
+          <td>${esc(p.courses?.title || p.course_id)}</td>
+          <td>Rs ${p.amount_inr}</td>
+          <td><span class="pill ${p.status === 'paid' ? 'ok' : p.status === 'failed' ? 'danger' : 'warn'}">${esc(p.status)}</span></td>
+          <td class="tiny">${esc(p.order_id || '—')}</td>
+          <td class="tiny">${NISM_APP.fmtDate(p.created_at)}</td>
+        </tr>`).join('') : '<tr><td colspan="6">No payments recorded yet.</td></tr>';
+
+      const now = Date.now();
+      el('enrollmentsTableBody').innerHTML = ops.enrollments.length ? ops.enrollments.map(e => {
+        const active = new Date(e.access_until).getTime() > now;
+        return `
+          <tr>
+            <td>${esc(e.profile?.email || e.user_id)}</td>
+            <td>${esc(e.courses?.title || e.course_id)}</td>
+            <td>${NISM_APP.fmtDate(e.access_until)}</td>
+            <td><span class="pill ${active ? 'ok' : 'warn'}">${active ? 'Active' : 'Expired'}</span></td>
+          </tr>`;
+      }).join('') : '<tr><td colspan="4">No enrollments yet.</td></tr>';
+
+      el('messagesTableBody').innerHTML = ops.messages.length ? ops.messages.map(m => `
+        <tr>
+          <td><strong>${esc(m.name)}</strong><br><span class="tiny">${esc(m.email)}${m.mobile ? ' · ' + esc(m.mobile) : ''}</span></td>
+          <td>${esc(m.message)}</td>
+          <td><span class="pill ${m.status === 'resolved' ? 'ok' : 'warn'}">${esc(m.status)}</span></td>
+          <td class="tiny">${NISM_APP.fmtDate(m.created_at)}</td>
+          <td class="right">
+            ${m.status === 'new'
+              ? `<button class="btn btn-secondary" type="button" data-resolve-msg="${m.id}">Mark Resolved</button>`
+              : '—'}
+          </td>
+        </tr>`).join('') : '<tr><td colspan="5">No contact messages yet.</td></tr>';
     } catch (error) {
       console.error(error);
-      courseStatus.innerHTML = 'Unable to delete course.';
     }
   }
 
-  function editQuiz(quiz) {
-    document.getElementById('quiz_id').value = quiz.id || '';
-    document.getElementById('quiz_course_id').value = quiz.course_id || '';
-    document.getElementById('quiz_display_order').value = quiz.display_order || 0;
-    document.getElementById('quiz_question_text').value = quiz.question_text || '';
-    document.getElementById('quiz_option_a').value = quiz.option_a || '';
-    document.getElementById('quiz_option_b').value = quiz.option_b || '';
-    document.getElementById('quiz_option_c').value = quiz.option_c || '';
-    document.getElementById('quiz_option_d').value = quiz.option_d || '';
-    document.getElementById('quiz_correct_option').value = quiz.correct_option || 'A';
-    document.getElementById('quiz_is_active').value = String(Boolean(quiz.is_active));
-    document.getElementById('quiz_explanation').value = quiz.explanation || '';
-    window.location.hash = '#quizzesSection';
-  }
+  /* -------------------------------------------------------------- handlers */
 
-  async function removeQuiz(id) {
-    if (!confirm('Delete this question?')) return;
+  el('courseForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
     try {
-      await NISM_APP.deleteQuiz(id);
-      quizStatus.innerHTML = 'Question deleted.';
-      await loadAll();
-    } catch (error) {
-      console.error(error);
-      quizStatus.innerHTML = 'Unable to delete question.';
-    }
-  }
-
-  courseForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    try {
-      const payload = {
-        id: document.getElementById('course_id').value || undefined,
-        title: document.getElementById('course_title').value,
-        exam_name: document.getElementById('course_exam_name').value,
-        price: document.getElementById('course_price').value || '329',
-        display_order: Number(document.getElementById('course_display_order').value || 0),
-        payment_url: document.getElementById('course_payment_url').value,
-        mock_duration_days: Number(document.getElementById('course_mock_duration_days').value || 15),
-        description: document.getElementById('course_description').value,
-        is_published: document.getElementById('course_is_published').value === 'true'
-      };
-      await NISM_APP.saveCourse(payload);
-      courseStatus.innerHTML = 'Course saved.';
-      courseForm.reset();
-      document.getElementById('course_mock_duration_days').value = 15;
-      document.getElementById('course_display_order').value = 0;
-      document.getElementById('course_is_published').value = 'true';
-      document.getElementById('course_id').value = '';
-      await loadAll();
-    } catch (error) {
-      console.error(error);
-      courseStatus.innerHTML = 'Unable to save course.';
+      await NISM_APP.saveCourse({
+        id: el('course_id').value || undefined,
+        title: el('course_title').value,
+        slug: el('course_slug').value,
+        price_inr: Number(el('course_price_inr').value),
+        access_days: Number(el('course_access_days').value),
+        display_order: Number(el('course_display_order').value || 0),
+        is_published: el('course_is_published').value === 'true',
+        is_live: el('course_is_live').value === 'true',
+        short_description: el('course_description').value
+      });
+      NISM_APP.setStatus(el('courseStatus'), 'Course saved.', 'ok');
+      el('courseResetBtn').click();
+      await refreshCoursesAndPapers();
+    } catch (err) {
+      NISM_APP.setStatus(el('courseStatus'), esc(err.message || 'Unable to save course.'), 'error');
     }
   });
 
-  quizForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    try {
-      const payload = {
-        id: document.getElementById('quiz_id').value || undefined,
-        course_id: document.getElementById('quiz_course_id').value,
-        display_order: Number(document.getElementById('quiz_display_order').value || 0),
-        question_text: document.getElementById('quiz_question_text').value,
-        option_a: document.getElementById('quiz_option_a').value,
-        option_b: document.getElementById('quiz_option_b').value,
-        option_c: document.getElementById('quiz_option_c').value,
-        option_d: document.getElementById('quiz_option_d').value,
-        correct_option: document.getElementById('quiz_correct_option').value,
-        is_active: document.getElementById('quiz_is_active').value === 'true',
-        explanation: document.getElementById('quiz_explanation').value
-      };
-      await NISM_APP.saveQuiz(payload);
-      quizStatus.innerHTML = 'Question saved.';
-      quizForm.reset();
-      document.getElementById('quiz_display_order').value = 0;
-      document.getElementById('quiz_correct_option').value = 'A';
-      document.getElementById('quiz_is_active').value = 'true';
-      document.getElementById('quiz_id').value = '';
-      await loadAll();
-    } catch (error) {
-      console.error(error);
-      quizStatus.innerHTML = 'Unable to save question.';
+  el('courseResetBtn').addEventListener('click', () => {
+    el('courseForm').reset();
+    el('course_id').value = '';
+    el('course_price_inr').value = '329';
+    el('course_access_days').value = '15';
+  });
+
+  el('courseTableBody').addEventListener('click', async (e) => {
+    const editId = e.target.dataset.editCourse;
+    const delId = e.target.dataset.delCourse;
+    if (editId) {
+      const c = courses.find(x => x.id === editId);
+      if (!c) return;
+      el('course_id').value = c.id;
+      el('course_title').value = c.title || '';
+      el('course_slug').value = c.slug || '';
+      el('course_price_inr').value = c.price_inr ?? c.price ?? 329;
+      el('course_access_days').value = c.access_days ?? c.mock_duration_days ?? 15;
+      el('course_display_order').value = c.display_order || 0;
+      el('course_is_published').value = String(Boolean(c.is_published));
+      el('course_is_live').value = String(Boolean(c.is_live));
+      el('course_description').value = c.short_description || c.description || '';
+      el('coursesSection').scrollIntoView({ behavior: 'smooth' });
+    } else if (delId && confirm('Delete this course and all of its papers and questions?')) {
+      try {
+        await NISM_APP.deleteCourse(delId);
+        NISM_APP.setStatus(el('courseStatus'), 'Course deleted.', 'ok');
+        await refreshCoursesAndPapers();
+      } catch (err) {
+        NISM_APP.setStatus(el('courseStatus'), esc(err.message || 'Unable to delete course.'), 'error');
+      }
     }
   });
 
-  courseResetBtn.addEventListener('click', () => {
-    courseForm.reset();
-    document.getElementById('course_id').value = '';
-    document.getElementById('course_mock_duration_days').value = 15;
-    document.getElementById('course_display_order').value = 0;
-    document.getElementById('course_is_published').value = 'true';
+  el('paperForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await NISM_APP.savePaper({
+        id: el('paper_id').value || undefined,
+        course_id: el('paper_course_id').value,
+        title: el('paper_title').value,
+        exam_type: el('paper_exam_type').value,
+        exam_order: Number(el('paper_exam_order').value),
+        total_questions: Number(el('paper_total_questions').value),
+        duration_minutes: Number(el('paper_duration_minutes').value),
+        marks_per_question: Number(el('paper_marks_per_question').value),
+        negative_marks_per_wrong: Number(el('paper_negative_marks').value),
+        is_active: el('paper_is_active').value === 'true'
+      });
+      NISM_APP.setStatus(el('paperStatus'), 'Paper saved.', 'ok');
+      el('paperResetBtn').click();
+      await refreshCoursesAndPapers();
+    } catch (err) {
+      NISM_APP.setStatus(el('paperStatus'), esc(err.message || 'Unable to save paper.'), 'error');
+    }
   });
 
-  quizResetBtn.addEventListener('click', () => {
-    quizForm.reset();
-    document.getElementById('quiz_id').value = '';
-    document.getElementById('quiz_display_order').value = 0;
-    document.getElementById('quiz_correct_option').value = 'A';
-    document.getElementById('quiz_is_active').value = 'true';
+  el('paperResetBtn').addEventListener('click', () => {
+    el('paperForm').reset();
+    el('paper_id').value = '';
+    el('paper_total_questions').value = '50';
+    el('paper_duration_minutes').value = '60';
+    el('paper_marks_per_question').value = '1';
+    el('paper_negative_marks').value = '0.25';
   });
 
-  await loadAll();
-})();
+  el('paperFilterCourse').addEventListener('change', renderPapers);
+  el('paperTableBody').addEventListener('click', async (e) => {
+    const editId = e.target.dataset.editPaper;
+    const delId = e.target.dataset.delPaper;
+    if (editId) {
+      const p = papers.find(x => x.id === editId);
+      if (!p) return;
+      el('paper_id').value = p.id;
+      el('paper_course_id').value = p.course_id;
+      el('paper_title').value = p.title || '';
+      el('paper_exam_type').value = p.exam_type || 'mock';
+      el('paper_exam_order').value = p.exam_order || 1;
+      el('paper_total_questions').value = p.total_questions || 50;
+      el('paper_duration_minutes').value = p.duration_minutes || 60;
+      el('paper_marks_per_question').value = p.marks_per_question ?? 1;
+      el('paper_negative_marks').value = p.negative_marks_per_wrong ?? 0.25;
+      el('paper_is_active').value = String(Boolean(p.is_active));
+      el('papersSection').scrollIntoView({ behavior: 'smooth' });
+    } else if (delId && confirm('Delete this mock paper and its questions?')) {
+      try {
+        await NISM_APP.deletePaper(delId);
+        NISM_APP.setStatus(el('paperStatus'), 'Paper deleted.', 'ok');
+        await refreshCoursesAndPapers();
+      } catch (err) {
+        NISM_APP.setStatus(el('paperStatus'), esc(err.message || 'Unable to delete paper.'), 'error');
+      }
+    }
+  });
+
+  el('qFilterCourse').addEventListener('change', populateQuestionPaperSelect);
+  el('qFilterPaper').addEventListener('change', loadQuestions);
+
+  el('questionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const paperId = el('qFilterPaper').value;
+    if (!paperId) {
+      NISM_APP.setStatus(el('questionStatus'), 'Select a paper first.', 'warn');
+      return;
+    }
+    try {
+      await NISM_APP.saveQuestion({
+        id: el('q_id').value || undefined,
+        quiz_id: paperId,
+        question_no: Number(el('q_no').value),
+        question_text: el('q_text').value,
+        option_a: el('q_a').value,
+        option_b: el('q_b').value,
+        option_c: el('q_c').value,
+        option_d: el('q_d').value,
+        correct_option: el('q_correct').value,
+        explanation: el('q_expl').value
+      });
+      NISM_APP.setStatus(el('questionStatus'), 'Question saved.', 'ok');
+      el('qResetBtn').click();
+      await loadQuestions();
+    } catch (err) {
+      NISM_APP.setStatus(el('questionStatus'), esc(err.message || 'Unable to save question.'), 'error');
+    }
+  });
+
+  el('qResetBtn').addEventListener('click', () => {
+    el('questionForm').reset();
+    el('q_id').value = '';
+    el('q_no').value = String(questions.length + 1);
+  });
+
+  el('questionTableBody').addEventListener('click', async (e) => {
+    const editId = e.target.dataset.editQ;
+    const delId = e.target.dataset.delQ;
+    if (editId) {
+      const q = questions.find(x => x.id === editId);
+      if (!q) return;
+      el('q_id').value = q.id;
+      el('q_no').value = q.question_no || 1;
+      el('q_text').value = q.question_text || '';
+      el('q_a').value = q.option_a || '';
+      el('q_b').value = q.option_b || '';
+      el('q_c').value = q.option_c || '';
+      el('q_d').value = q.option_d || '';
+      el('q_correct').value = q.correct_option || 'A';
+      el('q_expl').value = q.explanation || '';
+      el('questionsSection').scrollIntoView({ behavior: 'smooth' });
+    } else if (delId && confirm('Delete this question?')) {
+      try {
+        await NISM_APP.deleteQuestion(delId);
+        await loadQuestions();
+      } catch (err) {
+        NISM_APP.setStatus(el('questionStatus'), esc(err.message || 'Unable to delete question.'), 'error');
+      }
+    }
+  });
+
+  el('grantForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const res = await NISM_APP.grantEnrollment({
+        email: el('grant_email').value,
+        courseId: el('grant_course_id').value,
+        days: Number(el('grant_days').value)
+      });
+      NISM_APP.setStatus(
+        el('grantStatus'),
+        `Access granted to ${esc(res.email)} until ${NISM_APP.fmtDate(res.accessUntil)}.`,
+        'ok'
+      );
+      el('grantForm').reset();
+      el('grant_days').value = '15';
+      await loadOps();
+    } catch (err) {
+      NISM_APP.setStatus(el('grantStatus'), esc(err.message || 'Unable to grant access.'), 'error');
+    }
+  });
+
+  el('messagesTableBody').addEventListener('click', async (e) => {
+    const id = e.target.dataset.resolveMsg;
+    if (!id) return;
+    await NISM_APP.markContactResolved(id, 'resolved');
+    await loadOps();
+  });
+
+  await Promise.all([refreshCoursesAndPapers(), loadOps()]);
+})().catch(error => {
+  console.error(error);
+  document.getElementById('protectedPage').hidden = true;
+  const gate = document.getElementById('accessGate');
+  gate.hidden = false;
+  gate.innerHTML = '<p class="notice warn">Unable to load this account. <a href="login.html">Sign in again</a> or <a href="contact-us.html">contact support</a>.</p>';
+});
 </script>
 </body>
 </html>

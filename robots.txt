@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /mock-center
+Disallow: /checkout
+Disallow: /payment-success
+Disallow: /admin
+
+Sitemap: https://nismstudy.in/sitemap.xml
