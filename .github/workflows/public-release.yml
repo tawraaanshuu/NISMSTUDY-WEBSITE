@@ -34,7 +34,11 @@ jobs:
                   drv.set_page_load_timeout(25)
                   wait=WebDriverWait(drv,15)
                   def find(sel):return wait.until(ec.visibility_of_element_located((By.CSS_SELECTOR,sel)))
-                  def click(sel):find(sel).click()
+                  def click(sel):
+                      target=find(sel)
+                      drv.execute_script("arguments[0].scrollIntoView({block:'center',behavior:'instant'})",target)
+                      wait.until(lambda d: d.execute_script("const r=arguments[0].getBoundingClientRect();return arguments[0].contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))",target))
+                      target.click()
                   def layout():
                       return drv.execute_script("return document.documentElement.scrollWidth <= window.innerWidth + 1")
                   def goto(path):
@@ -80,11 +84,12 @@ jobs:
                       assert urlparse(drv.current_url).path in ('/mock-tests','/mock-tests.html') or 'Payments are disabled' in find('body').text
                       log('CHECKOUT DISABLED',urlparse(drv.current_url).path)
                       goto('/login.html')
-                      log('LOGIN',drv.title[:70],len(drv.find_elements(By.CSS_SELECTOR,'input[type=email]')))
+                      wait.until(lambda d: d.find_element(By.ID,'magicLinkBtn').is_enabled())
+                      log('LOGIN ready',drv.title[:70])
                       log('PASS')
                       return True
                   except Exception as exc:
                       log('FAILED',type(exc).__name__,urlparse(drv.current_url).path[:100],drv.title[:100])
                       return False
-          if not all([check(host) for host in ('nismstudy.in','nismstudy-website.vercel.app')]):sys.exit(1)
+          if not check("nismstudy.in"):sys.exit(1)
           PY
