@@ -1,0 +1,48 @@
+name: Check public NISMStudy release
+on:
+  push:
+    branches: [release-checks]
+permissions: {}
+jobs:
+  public-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Compare the two public hosts to the free practice release
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, hashlib, urllib.request, urllib.parse, urllib.error
+          expected = {"app.js":"72f5f244c717b676a3421026456ac142800858e6","checkout.html":"2e0a270b63a120bc1be8f52b829859a48f89ce8f","config.js":"3681622e1078158b9e07a80ef1d45cedbac3847c","courses.html":"d7262accac5c4e30c29fcb357a8e00328a25e85a","index.html":"ab0afc02e68fc48b3baf0de24a481095b4ae95fb","mock-tests.html":"5caebd9275c9a4577a18114f0093378a48058ace","practice.js":"6045face4998e282cf75d38c91f1c650876ee820","styles.css":"696581708187c81a471e13519dba76c140c3ff04"}
+          hosts = ('nismstudy.in','nismstudy-website.vercel.app')
+          def check(case):
+              host,path=case
+              target='https://'+host+'/'+('' if path=='index.html' else path)
+              try:
+                  req=urllib.request.Request(target,headers={'Cache-Control':'no-cache','Accept-Encoding':'identity'})
+                  with urllib.request.urlopen(req,timeout=12) as r:
+                      data=r.read(1048576)
+                      dest=urllib.parse.urlparse(r.geturl())
+                      match=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\x00'+data).hexdigest()==expected[path]
+                      flags=[]
+                      if dest.hostname!=host: flags.append('redirected')
+                      if 'cf-ray' in r.headers: flags.append('cloudflare')
+                      if 'x-vercel-id' in r.headers: flags.append('vercel')
+                      if path=='checkout.html' and dest.path.rstrip('/') in ('/mock-tests','/mock-tests.html'):
+                          flags.append('checkout-closed')
+                          match=True
+                      if b'What changed on this homepage' in data: flags.append('legacy-home')
+                      if b'Start free practice' in data: flags.append('free-home')
+                      if b'active paid course access' in data: flags.append('paid-only')
+                      if b'freePractice' in data: flags.append('free-practice')
+                      if b"functionsUrl: ''" in data: flags.append('payments-disabled')
+                      print('CHECK',host,path,r.status,'MATCH' if match else 'DIFFERENT',*flags,flush=True)
+                      return match
+              except urllib.error.HTTPError as e:
+                  print('CHECK',host,path,'HTTP',e.code,flush=True)
+              except Exception as e:
+                  print('CHECK',host,path,type(e).__name__,flush=True)
+              return False
+          with concurrent.futures.ThreadPoolExecutor(4) as pool:
+              results=list(pool.map(check,[(host,p) for host in hosts for p in expected]))
+          if not all(results): raise SystemExit(1)
+          PY
