@@ -10,27 +10,81 @@ jobs:
     steps:
       - name: Compare the two public hosts to the free practice release
         run: |
+          python3 -m venv "$RUNNER_TEMP/nism-check"
+          source "$RUNNER_TEMP/nism-check/bin/activate"
+          python3 -m pip install --quiet selenium==4.30.0
           python3 - <<'PY'
-          import json, urllib.request, urllib.error, re
-          base='https://api.github.com/repos/tawraaanshuu/NISMSTUDY-WEBSITE'
-          def data(path):
-              try:
-                  with urllib.request.urlopen(base+path,timeout=10) as res: return json.load(res)
-              except urllib.error.HTTPError as e:
-                  print('CHECK',path,e.code)
-                  return []
-          rows=data('/deployments?per_page=100')
-          seen=set()
-          for r in rows:
-              key=(r['environment'],r['ref'])
-              if key in seen or len(seen)>12:continue
-              seen.add(key)
-              statuses=data('/deployments/'+str(r['id'])+'/statuses')
-              s=statuses[0] if statuses else {}
-              print('CHECK','DEPLOY',r['id'],r['created_at'],r['creator']['login'],str(key)[:90],r['sha'][:9],s.get('state'),s.get('environment_url','').split('?')[0][:120])
-          for commit in ['69a745a62bcc1f8e12c1d05887c716f19c306e15','ad68bbded529b0ef73a7a1d520ba177e821974a2']:
-              runs=data('/commits/'+commit+'/check-runs') or {}
-              for row in runs.get('check_runs',[]):
-                  if 'Workers Builds' in row['name'] or 'Cloudflare Pages' in row['name'] or 'vercel' in row['name'].lower():
-                      print('CHECK',commit[:7],row['name'],row['conclusion'],(row['output'].get('summary') or '').replace('\\n',' ')[:280])
+          import shutil,sys
+          from selenium import webdriver
+          from selenium.webdriver.chrome.service import Service
+          from selenium.webdriver.common.by import By
+          from selenium.webdriver.support.ui import WebDriverWait
+          from selenium.webdriver.support import expected_conditions as ec
+          from selenium.webdriver.support.ui import Select
+          from urllib.parse import urlparse
+          opts=webdriver.ChromeOptions()
+          opts.add_argument('--headless')
+          opts.add_argument('--disable-background-networking')
+          opts.add_argument('--no-first-run')
+          opts.binary_location=shutil.which('google-chrome')
+          def check(host):
+              base='https://'+host
+              def log(*args): print('CHECK',host,*args,flush=True)
+              with webdriver.Chrome(options=opts,service=Service(shutil.which('chromedriver'))) as drv:
+                  drv.set_page_load_timeout(25)
+                  wait=WebDriverWait(drv,15)
+                  def find(sel):return wait.until(ec.visibility_of_element_located((By.CSS_SELECTOR,sel)))
+                  def click(sel):find(sel).click()
+                  def layout():
+                      return drv.execute_script("return document.documentElement.scrollWidth <= window.innerWidth + 1")
+                  def goto(path):
+                      drv.get(base+path)
+                      assert urlparse(drv.current_url).hostname in (host,'nismstudy.in')
+                  try:
+                      drv.set_window_size(1440,1000)
+                      goto('/')
+                      log('HOME',drv.title[:90],layout())
+                      assert 'Start free practice' in find('body').text
+                      click('.hero-cta a')
+                      courses=Select(find('#practiceCourse'))
+                      series=[opt.get_attribute('value') for opt in courses.options]
+                      assert len(series)==8
+                      log('EXAMS',len(series))
+                      assert len(drv.find_elements(By.CSS_SELECTOR,'#freePractice .pill.ok'))==2
+                      click('#freePractice article a')
+                      find('#prompt')
+                      assert len(drv.find_elements(By.CSS_SELECTOR,'input[name=answer]'))==4
+                      click('.option-item')
+                      click('#next')
+                      click('#prev')
+                      assert find('input[name=answer]').is_selected()
+                      click('#finish')
+                      wait.until(ec.alert_is_present()).accept()
+                      find('#result')
+                      find('.right-choice')
+                      log('SCORED',find('#result').text[:90])
+                      click('#retry')
+                      assert not find('input[name=answer]').is_selected()
+                      drv.execute_cdp_cmd('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+                      goto('/mock-tests.html?slug=nism-series-i-currency-derivatives&paper=3')
+                      find('#prompt')
+                      log('MOBILE',layout(),'DRAFT',find('#freePractice .notice.warn').is_displayed())
+                      assert layout()
+                      goto('/courses.html')
+                      find('#coursesGrid article a')
+                      cards=drv.find_elements(By.CSS_SELECTOR,'#coursesGrid article')
+                      log('COURSES',len(cards),'MOBILE',layout())
+                      assert len(cards)==8 and 'Buy Access' not in find('#coursesGrid').text
+                      goto('/checkout.html')
+                      assert 'Pay securely' not in find('body').text
+                      assert urlparse(drv.current_url).path in ('/mock-tests','/mock-tests.html') or 'Payments are disabled' in find('body').text
+                      log('CHECKOUT DISABLED',urlparse(drv.current_url).path)
+                      goto('/login.html')
+                      log('LOGIN',drv.title[:70],len(drv.find_elements(By.CSS_SELECTOR,'input[type=email]')))
+                      log('PASS')
+                      return True
+                  except Exception as exc:
+                      log('FAILED',type(exc).__name__,urlparse(drv.current_url).path[:100],drv.title[:100])
+                      return False
+          if not all([check(host) for host in ('nismstudy.in','nismstudy-website.vercel.app')]):sys.exit(1)
           PY
